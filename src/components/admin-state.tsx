@@ -124,7 +124,7 @@ export function AdminStateProvider({ children }: { children: ReactNode }) {
 
 function view(data: AdminData) {
   const users = [...data.addedUsers, ...baseUsers].map((user) => ({ ...user, ...data.userChanges[user.id] }));
-  const courses = [...baseCourses, ...data.addedCourses].map((course) => ({
+  const courses = [...baseCourses.filter((course) => !data.addedCourses.some((added) => added.id === course.id)), ...data.addedCourses].map((course) => ({
     ...course,
     active: data.courseActive[course.id] ?? course.active,
   }));
@@ -219,6 +219,7 @@ export function useAdmin() {
     },
 
     addCourse: (course: { name: string; durationWeeks: number; fee: number }) => {
+      if (!course.name.trim() || !Number.isInteger(course.durationWeeks) || course.durationWeeks < 1 || !Number.isFinite(course.fee) || course.fee < 0) return;
       setData((prev) => logged("Course added", course.name + " · " + course.durationWeeks + " weeks · ₹" + course.fee.toLocaleString("en-IN"), "all")({
         ...prev,
         addedCourses: [...prev.addedCourses, { ...course, id: "course-" + (prev.addedCourses.length + 1), active: true }],
