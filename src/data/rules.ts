@@ -62,3 +62,40 @@ export function importRowErrors(
   if (!batchIds.includes(row.batchId)) errors.push(`Batch ${row.batchId || "(blank)"} does not exist`);
   return errors;
 }
+
+/* ---------- Trainer: attendance, grading, lab monitor, lab booking ---------- */
+
+export type AttendanceStatus = "Present" | "Absent";
+
+/** A student counts as present in an online class after joining for at least half of it. */
+export const attendanceFromZoom = (joinMinutes: number, classMinutes: number): AttendanceStatus =>
+  joinMinutes > 0 && joinMinutes >= classMinutes / 2 ? "Present" : "Absent";
+
+/** The classroom attendance QR is replaced by a new one this often. */
+export const QR_REFRESH_SECONDS = 30;
+
+/** Which code is showing and how long it has left, from the seconds since the QR was opened. */
+export function classQrState(elapsedSeconds: number) {
+  const elapsed = Math.max(0, Math.floor(elapsedSeconds));
+  return {
+    code: Math.floor(elapsed / QR_REFRESH_SECONDS),
+    secondsLeft: QR_REFRESH_SECONDS - (elapsed % QR_REFRESH_SECONDS),
+  };
+}
+
+/** Marks are whole numbers from 0 up to the maximum. */
+export const isValidMarks = (marks: number, maxMarks: number) =>
+  Number.isInteger(marks) && marks >= 0 && marks <= maxMarks;
+
+/** Students who raised a hand come first; everyone keeps their order otherwise. */
+export const pinRaisedHands = <T extends { handRaised: boolean }>(sessions: T[]): T[] => [
+  ...sessions.filter((session) => session.handRaised),
+  ...sessions.filter((session) => !session.handRaised),
+];
+
+/** Seats in the practice lab. */
+export const LAB_SEATS = 50;
+
+/** A reservation needs at least one seat and must fit in what is left. */
+export const canReserve = (seatsBooked: number, seats: number) =>
+  Number.isInteger(seats) && seats > 0 && seatsBooked + seats <= LAB_SEATS;

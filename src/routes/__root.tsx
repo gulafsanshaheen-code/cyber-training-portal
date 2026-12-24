@@ -16,6 +16,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { DemoProvider } from "@/components/demo-context";
 import { TopBar } from "@/components/top-bar";
 import { StaffStateProvider } from "@/components/staff-state";
+import { TrainerStateProvider } from "@/components/trainer-state";
 import { StudentStateProvider } from "@/components/student-state";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
@@ -144,6 +145,7 @@ function RootComponent() {
       <DemoProvider>
         <StudentStateProvider>
           <StaffStateProvider>
+          <TrainerStateProvider>
           {isPublicPage ? (
             <Outlet />
           ) : (
@@ -162,6 +164,7 @@ function RootComponent() {
             </SidebarProvider>
           )}
           <Toaster theme="dark" position="bottom-right" duration={3000} />
+          </TrainerStateProvider>
           </StaffStateProvider>
         </StudentStateProvider>
       </DemoProvider>

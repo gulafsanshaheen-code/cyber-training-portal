@@ -7,10 +7,13 @@ import {
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  FilePlus2,
   FlaskConical,
   GraduationCap,
   IndianRupee,
   LayoutDashboard,
+  MessageCircleQuestion,
+  MonitorDot,
   PhoneCall,
   Settings,
   Target,
@@ -54,11 +57,13 @@ export const roleMenus: Record<Role, NavItem[]> = {
   trainer: [
     dashboard,
     { title: "My Batches", slug: "my-batches", icon: UsersRound },
-    // Not "students": that address is the staff student list.
-    { title: "Students", slug: "my-students", icon: GraduationCap },
-    { title: "Attendance", slug: "attendance", icon: CalendarCheck },
-    { title: "Lab Reviews", slug: "lab-reviews", icon: ClipboardCheck },
-    { title: "Schedule", slug: "schedule", icon: CalendarDays },
+    // Not "attendance": that address is the student's attendance page.
+    { title: "Attendance", slug: "class-attendance", icon: CalendarCheck },
+    { title: "Content", slug: "content", icon: FilePlus2 },
+    { title: "Grading", slug: "grading", icon: ClipboardCheck },
+    { title: "Doubts", slug: "doubts", icon: MessageCircleQuestion },
+    { title: "Lab Monitor", slug: "lab-monitor", icon: MonitorDot },
+    { title: "Lab Booking", slug: "lab-booking", icon: CalendarDays },
   ],
   staff: [
     dashboard,

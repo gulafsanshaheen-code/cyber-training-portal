@@ -13,13 +13,21 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
 import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as CertificatesRouteImport } from './routes/certificates'
+import { Route as ClassAttendanceRouteImport } from './routes/class-attendance'
+import { Route as ContentRouteImport } from './routes/content'
+import { Route as DoubtsRouteImport } from './routes/doubts'
 import { Route as FeeCollectionRouteImport } from './routes/fee-collection'
 import { Route as FeesRouteImport } from './routes/fees'
+import { Route as GradingRouteImport } from './routes/grading'
+import { Route as LabBookingRouteImport } from './routes/lab-booking'
+import { Route as LabMonitorRouteImport } from './routes/lab-monitor'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as LiveClassesRouteImport } from './routes/live-classes'
 import { Route as StudentsRouteImport } from './routes/students'
 import { Route as LabsIndexRouteImport } from './routes/labs.index'
 import { Route as LabsLabIdRouteImport } from './routes/labs.$labId'
+import { Route as MyBatchesIndexRouteImport } from './routes/my-batches.index'
+import { Route as MyBatchesBatchIdRouteImport } from './routes/my-batches.$batchId'
 import { Route as MyCoursesIndexRouteImport } from './routes/my-courses.index'
 import { Route as VerifyCertIdRouteImport } from './routes/verify.$certId'
 import { Route as MyCoursesCourseIdIndexRouteImport } from './routes/my-courses.$courseId.index'
@@ -45,6 +53,21 @@ const CertificatesRoute = CertificatesRouteImport.update({
   path: '/certificates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClassAttendanceRoute = ClassAttendanceRouteImport.update({
+  id: '/class-attendance',
+  path: '/class-attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentRoute = ContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoubtsRoute = DoubtsRouteImport.update({
+  id: '/doubts',
+  path: '/doubts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeeCollectionRoute = FeeCollectionRouteImport.update({
   id: '/fee-collection',
   path: '/fee-collection',
@@ -53,6 +76,21 @@ const FeeCollectionRoute = FeeCollectionRouteImport.update({
 const FeesRoute = FeesRouteImport.update({
   id: '/fees',
   path: '/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GradingRoute = GradingRouteImport.update({
+  id: '/grading',
+  path: '/grading',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabBookingRoute = LabBookingRouteImport.update({
+  id: '/lab-booking',
+  path: '/lab-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabMonitorRoute = LabMonitorRouteImport.update({
+  id: '/lab-monitor',
+  path: '/lab-monitor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeadsRoute = LeadsRouteImport.update({
@@ -78,6 +116,16 @@ const LabsIndexRoute = LabsIndexRouteImport.update({
 const LabsLabIdRoute = LabsLabIdRouteImport.update({
   id: '/labs/$labId',
   path: '/labs/$labId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyBatchesIndexRoute = MyBatchesIndexRouteImport.update({
+  id: '/my-batches/',
+  path: '/my-batches/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyBatchesBatchIdRoute = MyBatchesBatchIdRouteImport.update({
+  id: '/my-batches/$batchId',
+  path: '/my-batches/$batchId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyCoursesIndexRoute = MyCoursesIndexRouteImport.update({
@@ -107,14 +155,22 @@ export interface FileRoutesByFullPath {
   '/$section': typeof SectionRoute
   '/assignments': typeof AssignmentsRoute
   '/certificates': typeof CertificatesRoute
+  '/class-attendance': typeof ClassAttendanceRoute
+  '/content': typeof ContentRoute
+  '/doubts': typeof DoubtsRoute
   '/fee-collection': typeof FeeCollectionRoute
   '/fees': typeof FeesRoute
+  '/grading': typeof GradingRoute
+  '/lab-booking': typeof LabBookingRoute
+  '/lab-monitor': typeof LabMonitorRoute
   '/leads': typeof LeadsRoute
   '/live-classes': typeof LiveClassesRoute
   '/students': typeof StudentsRoute
   '/labs/$labId': typeof LabsLabIdRoute
+  '/my-batches/$batchId': typeof MyBatchesBatchIdRoute
   '/verify/$certId': typeof VerifyCertIdRoute
   '/labs/': typeof LabsIndexRoute
+  '/my-batches/': typeof MyBatchesIndexRoute
   '/my-courses/': typeof MyCoursesIndexRoute
   '/my-courses/$courseId/$lessonId': typeof MyCoursesCourseIdLessonIdRoute
   '/my-courses/$courseId/': typeof MyCoursesCourseIdIndexRoute
@@ -124,14 +180,22 @@ export interface FileRoutesByTo {
   '/$section': typeof SectionRoute
   '/assignments': typeof AssignmentsRoute
   '/certificates': typeof CertificatesRoute
+  '/class-attendance': typeof ClassAttendanceRoute
+  '/content': typeof ContentRoute
+  '/doubts': typeof DoubtsRoute
   '/fee-collection': typeof FeeCollectionRoute
   '/fees': typeof FeesRoute
+  '/grading': typeof GradingRoute
+  '/lab-booking': typeof LabBookingRoute
+  '/lab-monitor': typeof LabMonitorRoute
   '/leads': typeof LeadsRoute
   '/live-classes': typeof LiveClassesRoute
   '/students': typeof StudentsRoute
   '/labs/$labId': typeof LabsLabIdRoute
+  '/my-batches/$batchId': typeof MyBatchesBatchIdRoute
   '/verify/$certId': typeof VerifyCertIdRoute
   '/labs': typeof LabsIndexRoute
+  '/my-batches': typeof MyBatchesIndexRoute
   '/my-courses': typeof MyCoursesIndexRoute
   '/my-courses/$courseId/$lessonId': typeof MyCoursesCourseIdLessonIdRoute
   '/my-courses/$courseId': typeof MyCoursesCourseIdIndexRoute
@@ -142,14 +206,22 @@ export interface FileRoutesById {
   '/$section': typeof SectionRoute
   '/assignments': typeof AssignmentsRoute
   '/certificates': typeof CertificatesRoute
+  '/class-attendance': typeof ClassAttendanceRoute
+  '/content': typeof ContentRoute
+  '/doubts': typeof DoubtsRoute
   '/fee-collection': typeof FeeCollectionRoute
   '/fees': typeof FeesRoute
+  '/grading': typeof GradingRoute
+  '/lab-booking': typeof LabBookingRoute
+  '/lab-monitor': typeof LabMonitorRoute
   '/leads': typeof LeadsRoute
   '/live-classes': typeof LiveClassesRoute
   '/students': typeof StudentsRoute
   '/labs/$labId': typeof LabsLabIdRoute
+  '/my-batches/$batchId': typeof MyBatchesBatchIdRoute
   '/verify/$certId': typeof VerifyCertIdRoute
   '/labs/': typeof LabsIndexRoute
+  '/my-batches/': typeof MyBatchesIndexRoute
   '/my-courses/': typeof MyCoursesIndexRoute
   '/my-courses/$courseId/$lessonId': typeof MyCoursesCourseIdLessonIdRoute
   '/my-courses/$courseId/': typeof MyCoursesCourseIdIndexRoute
@@ -161,14 +233,22 @@ export interface FileRouteTypes {
     | '/$section'
     | '/assignments'
     | '/certificates'
+    | '/class-attendance'
+    | '/content'
+    | '/doubts'
     | '/fee-collection'
     | '/fees'
+    | '/grading'
+    | '/lab-booking'
+    | '/lab-monitor'
     | '/leads'
     | '/live-classes'
     | '/students'
     | '/labs/$labId'
+    | '/my-batches/$batchId'
     | '/verify/$certId'
     | '/labs/'
+    | '/my-batches/'
     | '/my-courses/'
     | '/my-courses/$courseId/$lessonId'
     | '/my-courses/$courseId/'
@@ -178,14 +258,22 @@ export interface FileRouteTypes {
     | '/$section'
     | '/assignments'
     | '/certificates'
+    | '/class-attendance'
+    | '/content'
+    | '/doubts'
     | '/fee-collection'
     | '/fees'
+    | '/grading'
+    | '/lab-booking'
+    | '/lab-monitor'
     | '/leads'
     | '/live-classes'
     | '/students'
     | '/labs/$labId'
+    | '/my-batches/$batchId'
     | '/verify/$certId'
     | '/labs'
+    | '/my-batches'
     | '/my-courses'
     | '/my-courses/$courseId/$lessonId'
     | '/my-courses/$courseId'
@@ -195,14 +283,22 @@ export interface FileRouteTypes {
     | '/$section'
     | '/assignments'
     | '/certificates'
+    | '/class-attendance'
+    | '/content'
+    | '/doubts'
     | '/fee-collection'
     | '/fees'
+    | '/grading'
+    | '/lab-booking'
+    | '/lab-monitor'
     | '/leads'
     | '/live-classes'
     | '/students'
     | '/labs/$labId'
+    | '/my-batches/$batchId'
     | '/verify/$certId'
     | '/labs/'
+    | '/my-batches/'
     | '/my-courses/'
     | '/my-courses/$courseId/$lessonId'
     | '/my-courses/$courseId/'
@@ -213,14 +309,22 @@ export interface RootRouteChildren {
   SectionRoute: typeof SectionRoute
   AssignmentsRoute: typeof AssignmentsRoute
   CertificatesRoute: typeof CertificatesRoute
+  ClassAttendanceRoute: typeof ClassAttendanceRoute
+  ContentRoute: typeof ContentRoute
+  DoubtsRoute: typeof DoubtsRoute
   FeeCollectionRoute: typeof FeeCollectionRoute
   FeesRoute: typeof FeesRoute
+  GradingRoute: typeof GradingRoute
+  LabBookingRoute: typeof LabBookingRoute
+  LabMonitorRoute: typeof LabMonitorRoute
   LeadsRoute: typeof LeadsRoute
   LiveClassesRoute: typeof LiveClassesRoute
   StudentsRoute: typeof StudentsRoute
   LabsLabIdRoute: typeof LabsLabIdRoute
+  MyBatchesBatchIdRoute: typeof MyBatchesBatchIdRoute
   VerifyCertIdRoute: typeof VerifyCertIdRoute
   LabsIndexRoute: typeof LabsIndexRoute
+  MyBatchesIndexRoute: typeof MyBatchesIndexRoute
   MyCoursesIndexRoute: typeof MyCoursesIndexRoute
   MyCoursesCourseIdLessonIdRoute: typeof MyCoursesCourseIdLessonIdRoute
   MyCoursesCourseIdIndexRoute: typeof MyCoursesCourseIdIndexRoute
@@ -256,6 +360,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CertificatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/class-attendance': {
+      id: '/class-attendance'
+      path: '/class-attendance'
+      fullPath: '/class-attendance'
+      preLoaderRoute: typeof ClassAttendanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content': {
+      id: '/content'
+      path: '/content'
+      fullPath: '/content'
+      preLoaderRoute: typeof ContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doubts': {
+      id: '/doubts'
+      path: '/doubts'
+      fullPath: '/doubts'
+      preLoaderRoute: typeof DoubtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fee-collection': {
       id: '/fee-collection'
       path: '/fee-collection'
@@ -268,6 +393,27 @@ declare module '@tanstack/react-router' {
       path: '/fees'
       fullPath: '/fees'
       preLoaderRoute: typeof FeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grading': {
+      id: '/grading'
+      path: '/grading'
+      fullPath: '/grading'
+      preLoaderRoute: typeof GradingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab-booking': {
+      id: '/lab-booking'
+      path: '/lab-booking'
+      fullPath: '/lab-booking'
+      preLoaderRoute: typeof LabBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab-monitor': {
+      id: '/lab-monitor'
+      path: '/lab-monitor'
+      fullPath: '/lab-monitor'
+      preLoaderRoute: typeof LabMonitorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leads': {
@@ -303,6 +449,20 @@ declare module '@tanstack/react-router' {
       path: '/labs/$labId'
       fullPath: '/labs/$labId'
       preLoaderRoute: typeof LabsLabIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-batches/': {
+      id: '/my-batches/'
+      path: '/my-batches'
+      fullPath: '/my-batches/'
+      preLoaderRoute: typeof MyBatchesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-batches/$batchId': {
+      id: '/my-batches/$batchId'
+      path: '/my-batches/$batchId'
+      fullPath: '/my-batches/$batchId'
+      preLoaderRoute: typeof MyBatchesBatchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-courses/': {
@@ -341,14 +501,22 @@ const rootRouteChildren: RootRouteChildren = {
   SectionRoute: SectionRoute,
   AssignmentsRoute: AssignmentsRoute,
   CertificatesRoute: CertificatesRoute,
+  ClassAttendanceRoute: ClassAttendanceRoute,
+  ContentRoute: ContentRoute,
+  DoubtsRoute: DoubtsRoute,
   FeeCollectionRoute: FeeCollectionRoute,
   FeesRoute: FeesRoute,
+  GradingRoute: GradingRoute,
+  LabBookingRoute: LabBookingRoute,
+  LabMonitorRoute: LabMonitorRoute,
   LeadsRoute: LeadsRoute,
   LiveClassesRoute: LiveClassesRoute,
   StudentsRoute: StudentsRoute,
   LabsLabIdRoute: LabsLabIdRoute,
+  MyBatchesBatchIdRoute: MyBatchesBatchIdRoute,
   VerifyCertIdRoute: VerifyCertIdRoute,
   LabsIndexRoute: LabsIndexRoute,
+  MyBatchesIndexRoute: MyBatchesIndexRoute,
   MyCoursesIndexRoute: MyCoursesIndexRoute,
   MyCoursesCourseIdLessonIdRoute: MyCoursesCourseIdLessonIdRoute,
   MyCoursesCourseIdIndexRoute: MyCoursesCourseIdIndexRoute,

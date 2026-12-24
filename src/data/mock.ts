@@ -113,7 +113,7 @@ export interface Trainer {
 }
 
 export const trainers: Trainer[] = [
-  { id: "t1", name: "Rajdeep Sengupta", branchId: "kolkata", speciality: "Offensive Security" },
+  { id: "t1", name: "Rahul Verma", branchId: "kolkata", speciality: "Offensive Security" },
   { id: "t2", name: "Madhurima Basu", branchId: "kolkata", speciality: "SOC & SIEM" },
   { id: "t3", name: "Anirban Lahiri", branchId: "kolkata", speciality: "Web App Security" },
   { id: "t4", name: "Sandeep Rathore", branchId: "delhi", speciality: "Red Teaming" },
@@ -160,7 +160,7 @@ export const batches: Batch[] = [
     name: "Web Pentesting · Weekend",
     courseId: "wp",
     branchId: "kolkata",
-    trainerId: "t3",
+    trainerId: "t1",
     timing: "Sat–Sun · 11:00–14:00",
     room: "Lab 1",
     startDate: "21 Nov 2026",
@@ -240,7 +240,7 @@ export interface Student {
 
 // In batch order: the first 21 study in Kolkata, the last 19 in Delhi.
 const studentNames = [
-  "Ananya Roy", "Priya Chatterjee", "Sourav Mukherjee", "Ananya Ghosh", "Rohit Das",
+  "Ananya Roy", "Priya Chatterjee", "Sourav Mukherjee", "Ananya Ghosh", "Karan Mehta",
   "Sneha Roy", "Debanjan Sen", "Ishita Bose", "Subhajit Dutta", "Tanisha Saha",
   "Aritra Mondal", "Moumita Paul", "Kunal Sarkar", "Riya Majumdar", "Sayan Biswas",
   "Pooja Agarwal", "Abhishek Jha", "Trisha Chakraborty", "Soham Mitra", "Nandini Guha",
