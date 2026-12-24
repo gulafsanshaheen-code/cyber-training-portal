@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { Activity, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -24,15 +24,16 @@ export function StatCard({
   label,
   value,
   hint,
-  icon: Icon,
+  icon,
   highlight = false,
 }: {
   label: string;
   value: string;
   hint: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   highlight?: boolean;
 }) {
+  const Icon = icon ?? Activity;
   return (
     <div
       className={cn(
