@@ -11,8 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { branches, trainers, students } from "@/data/mock";
-import { reports, formatCell, fillTemplate, retentionOptions, consentRecords, type ReportId, type BranchScope } from "@/data/admin";
+import { branches, trainers } from "@/data/mock";
+import { reports, formatCell, fillTemplate, retentionOptions, consentRecords, type ReportId, type BranchScope, isReportId } from "@/data/admin";
 import { branchName } from "@/data/admin";
 import { downloadExcel } from "@/lib/excel";
 
@@ -57,7 +57,7 @@ function CoursesPage() {
         <form className="mb-4 grid gap-2 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();if(!batchName.trim())return;addBatch({name:batchName.trim(),courseId,branchId:branchId==="all"?"kolkata":branchId,trainerId,timing:"Mon–Fri · 19:00–20:30",capacity:30});setBatchName("");toast.success("Batch created");}}>
           <Input placeholder="Batch name" aria-label="Batch name" value={batchName} onChange={e=>setBatchName(e.target.value)} required />
           <Select value={courseId} onValueChange={setCourseId}><SelectTrigger><SelectValue placeholder="Course"/></SelectTrigger><SelectContent>{courses.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
-          <Select value={branchId} onValueChange={v=>setBranchId(v as BranchScope)}><SelectTrigger><SelectValue placeholder="Branch"/></SelectTrigger><SelectContent>{branches.map(b=><SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select>
+          <Select value={branchId} onValueChange={v=>setBranchId(branches.find(b=>b.id===v)?.id ?? "kolkata")}><SelectTrigger><SelectValue placeholder="Branch"/></SelectTrigger><SelectContent>{branches.map(b=><SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select>
           <Select value={trainerId} onValueChange={setTrainerId}><SelectTrigger><SelectValue placeholder="Trainer"/></SelectTrigger><SelectContent>{trainers.filter(t=>t.branchId===branchId||branchId==="all").map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select>
           <Button type="submit" className="sm:col-span-2"><Plus className="size-4"/> Create batch</Button>
         </form>
@@ -102,9 +102,9 @@ function ReportsPage() {
     <AdminHeader title="Reports" subtitle="Explore operational performance and export branch-filtered reports to Excel."/>
     <Panel title="Report builder" description="Choose a report and reporting period.">
       <div className="grid gap-3 sm:grid-cols-3">
-        <div><Label>Report type</Label><Select value={reportId} onValueChange={v=>setReportId(v as ReportId)}><SelectTrigger className="mt-1"><SelectValue/></SelectTrigger><SelectContent>{reports.map(r=><SelectItem key={r.id} value={r.id}>{r.title}</SelectItem>)}</SelectContent></Select></div>
-        <div><Label htmlFor="report-from">From</Label><Input id="report-from" type="date" className="mt-1" value={from} onChange={e=>setFrom(e.target.value}/></div>
-        <div><Label htmlFor="report-to">To</Label><Input id="report-to" type="date" className="mt-1" value={to} onChange={e=>setTo(e.target.value}/></div>
+        <div><Label>Report type</Label><Select value={reportId} onValueChange={v=>{if(isReportId(v))setReportId(v)}}><SelectTrigger className="mt-1"><SelectValue/></SelectTrigger><SelectContent>{reports.map(r=><SelectItem key={r.id} value={r.id}>{r.title}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label htmlFor="report-from">From</Label><Input id="report-from" type="date" className="mt-1" value={from} onChange={e=>setFrom(e.target.value)}/></div>
+        <div><Label htmlFor="report-to">To</Label><Input id="report-to" type="date" className="mt-1" value={to} onChange={e=>setTo(e.target.value)}/></div>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{rows.length} records · {branchName(scope)} · {report.description}</p><Button onClick={()=>void downloadExcel(`cryptus-${report.id}-report.xlsx`,report.title,["Date",...report.columns.map(c=>c.label)],exportRows).then(()=>toast.success("Excel export downloaded")).catch(()=>toast.error("Export failed"))}><FileSpreadsheet className="size-4"/> Export Excel</Button></div>
     </Panel>
