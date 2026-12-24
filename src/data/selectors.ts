@@ -63,7 +63,7 @@ export function persona(role: Role, branch: BranchId): { name: string; title: st
     return { name: me?.name ?? "Trainer", title: me?.speciality ?? "Trainer" };
   }
   if (role === "staff") return { name: counsellors[branch][0] ?? "Counsellor", title: "Admissions counsellor" };
-  return { name: "Dr. Kaushik Roy", title: "Institute admin" };
+  return { name: "Bobby", title: "Institute admin" };
 }
 
 /** The student the demo treats as signed in at a branch: the first one on its roll. */

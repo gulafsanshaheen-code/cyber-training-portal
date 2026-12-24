@@ -99,3 +99,62 @@ export const LAB_SEATS = 50;
 /** A reservation needs at least one seat and must fit in what is left. */
 export const canReserve = (seatsBooked: number, seats: number) =>
   Number.isInteger(seats) && seats > 0 && seatsBooked + seats <= LAB_SEATS;
+
+/* ---------- Admin: dashboard figures, users, enrolments, labs, reports, data requests ---------- */
+
+/** Share of leads that were admitted, as a whole percent. */
+export const conversionRate = (admitted: number, total: number) =>
+  total === 0 ? 0 : Math.round((admitted / total) * 100);
+
+/** The item with the highest value; the earlier one wins a tie. */
+export function topBy<T>(items: T[], value: (item: T) => number): T | undefined {
+  let best: T | undefined;
+  for (const item of items) {
+    if (best === undefined || value(item) > value(best)) best = item;
+  }
+  return best;
+}
+
+/** How far a series moved from its first to its last value; negative means it is falling. */
+export const seriesChange = (series: number[]) => (series.at(-1) ?? 0) - (series[0] ?? 0);
+
+/** Dates are YYYY-MM-DD; an empty end of the range is open. */
+export const inDateRange = (iso: string, from: string, to: string) =>
+  (from === "" || iso >= from) && (to === "" || iso <= to);
+
+export type UserRole = "Admin" | "Trainer" | "Staff" | "Student";
+export const userRoles: UserRole[] = ["Admin", "Trainer", "Staff", "Student"];
+
+/** What stops a new user from being added; empty when the form is fine. */
+export function newUserErrors(
+  user: { name: string; email: string; roles: UserRole[] },
+  existingEmails: string[],
+): string[] {
+  const errors: string[] = [];
+  const email = user.email.trim().toLowerCase();
+  if (!user.name.trim()) errors.push("Enter the user's name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push("Enter a valid email address.");
+  else if (existingEmails.some((taken) => taken.toLowerCase() === email))
+    errors.push("A user with this email already exists.");
+  if (user.roles.length === 0) errors.push("Pick at least one role.");
+  return errors;
+}
+
+/** Admins cannot lock themselves out. */
+export const canDeactivate = (userId: string, signedInId: string) => userId !== signedInId;
+
+/** A batch takes students until it is full. */
+export const canEnrol = (enrolled: number, capacity: number) => enrolled < capacity;
+
+/** Lab sessions the platform can run at the same time. */
+export const MAX_LAB_SESSIONS = 50;
+
+/** A lab's own limit is a whole number from 1 up to the platform's limit. */
+export const isValidLabLimit = (limit: number) =>
+  Number.isInteger(limit) && limit >= 1 && limit <= MAX_LAB_SESSIONS;
+
+export type RequestStatus = "Pending" | "In progress" | "Completed";
+
+/** A data request moves forward one step at a time and stops at Completed. */
+export const nextRequestStatus = (status: RequestStatus): RequestStatus | null =>
+  status === "Pending" ? "In progress" : status === "In progress" ? "Completed" : null;

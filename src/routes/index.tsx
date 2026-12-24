@@ -26,6 +26,6 @@ function Index() {
   const { role, branch } = useDemo();
   if (role === "trainer") return <TrainerDashboard branch={branch} />;
   if (role === "staff") return <StaffDashboard branch={branch} />;
-  if (role === "admin") return <AdminDashboard branch={branch} />;
+  if (role === "admin") return <AdminDashboard />;
   return <StudentDashboard branch={branch} />;
 }

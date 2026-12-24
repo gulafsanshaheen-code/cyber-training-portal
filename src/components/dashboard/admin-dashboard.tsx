@@ -1,109 +1,99 @@
-import { GraduationCap, IndianRupee, UsersRound, Wallet } from "lucide-react";
+import { AlarmClock, FlaskConical, GraduationCap, IndianRupee, Percent, Target } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { AskData } from "@/components/admin/ask-data";
+import { useAdmin } from "@/components/admin-state";
 import {
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { Progress } from "@/components/ui/progress";
-import { branches, courses, months, trends, type BranchId } from "@/data/mock";
 import {
-  batchesIn,
-  feeSummary,
-  initials,
-  labPoints,
-  leadsIn,
-  studentsIn,
-  trainerById,
-  trainersIn,
-} from "@/data/selectors";
+  attendanceByBatch,
+  branchName,
+  dashboardStats,
+  monthlyCollections,
+  sourceStats,
+} from "@/data/admin";
+import { months } from "@/data/mock";
 import { formatINRShort } from "@/lib/format";
-import {
-  chartClass,
-  DashboardHeader,
-  Initials,
-  Panel,
-  Row,
-  RowList,
-  StatCard,
-  StatGrid,
-} from "./parts";
+import { chartClass, DashboardHeader, Panel, StatCard } from "./parts";
 
 const collectionsConfig = {
   collections: { label: "Collections", color: "var(--chart-1)" },
 } satisfies ChartConfig;
-const courseConfig = { students: { label: "Students", color: "var(--chart-1)" } } satisfies ChartConfig;
+const sourceConfig = {
+  leads: { label: "Leads", color: "var(--chart-3)" },
+  admitted: { label: "Admitted", color: "var(--chart-1)" },
+} satisfies ChartConfig;
+const attendanceConfig = {
+  attendance: { label: "Attendance %", color: "var(--chart-1)" },
+} satisfies ChartConfig;
 
-const shortCourse: Record<string, string> = {
-  eh: "Hacking",
-  soc: "SOC",
-  wp: "Web",
-  ns: "Network",
-};
-
-export function AdminDashboard({ branch }: { branch: BranchId }) {
-  const branchName = branches.find((b) => b.id === branch)?.name ?? "";
-  const students = studentsIn(branch);
-  const batches = batchesIn(branch);
-  const trainers = trainersIn(branch);
-  const leads = leadsIn(branch);
-  const fees = students.map((student) => feeSummary(student));
-  const collected = fees.reduce((sum, f) => sum + f.paid, 0);
-  const outstanding = fees.reduce((sum, f) => sum + f.outstanding, 0);
-  const seats = batches.reduce((sum, batch) => sum + batch.capacity, 0);
-
-  const monthly = months.map((month, i) => ({
-    month,
-    collections: trends[branch].monthlyCollections[i] ?? 0,
-  }));
-  const byCourse = courses.map((course) => ({
-    course: shortCourse[course.id] ?? course.name,
-    students: students.filter((s) => s.courseId === course.id).length,
-  }));
-  const leaderboard = students.toSorted((a, b) => labPoints(b) - labPoints(a)).slice(0, 5);
+export function AdminDashboard() {
+  const { me, scope } = useAdmin();
+  const stats = dashboardStats(scope);
+  const monthly = monthlyCollections(scope).map((collections, i) => ({ month: months[i] ?? "", collections }));
+  const sources = sourceStats(scope);
+  const attendance = attendanceByBatch(scope);
 
   return (
     <>
       <DashboardHeader
-        eyebrow={`Admin · ${branchName} branch`}
-        title="Institute overview"
-        subtitle={`${trainers.length} trainers, ${batches.length} batches and ${leads.length} leads this month`}
+        eyebrow={`Admin · ${branchName(scope)}`}
+        title={`Welcome back, ${me.name}`}
+        subtitle="Use the branch switcher in the top bar to look at one branch or all of them."
       />
 
-      <StatGrid>
+      <AskData scope={scope} />
+
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
         <StatCard
           label="Active students"
-          value={String(students.length)}
-          hint={`${Math.round((students.length / Math.max(1, seats)) * 100)}% of ${seats} seats filled`}
+          value={String(stats.activeStudents)}
+          hint={branchName(scope)}
           icon={GraduationCap}
         />
         <StatCard
+          label="New leads this month"
+          value={String(stats.newLeads)}
+          hint="Website, Facebook and Google"
+          icon={Target}
+        />
+        <StatCard
+          label="Conversion rate"
+          value={`${stats.conversion}%`}
+          hint={`${stats.admitted} of ${stats.newLeads} leads admitted`}
+          icon={Percent}
+        />
+        <StatCard
           label="Fees collected"
-          value={formatINRShort(collected)}
+          value={formatINRShort(stats.collected)}
           hint="From current batches"
           icon={IndianRupee}
           highlight
         />
         <StatCard
-          label="Outstanding"
-          value={formatINRShort(outstanding)}
-          hint={`${students.filter((s) => s.overdue).length} students overdue`}
-          icon={Wallet}
+          label="Fees overdue"
+          value={formatINRShort(stats.overdue)}
+          hint={`${stats.overdueStudents} students past their due date`}
+          icon={AlarmClock}
         />
         <StatCard
-          label="Active batches"
-          value={String(batches.length)}
-          hint={`Run by ${trainers.length} trainers`}
-          icon={UsersRound}
+          label="Labs run today"
+          value={String(stats.labsToday)}
+          hint="Lab sessions started since midnight"
+          icon={FlaskConical}
         />
-      </StatGrid>
+      </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel
           title="Monthly collections"
           description="Fees received, last 6 months"
-          className="lg:col-span-3"
+          className="lg:col-span-2"
         >
           <ChartContainer config={collectionsConfig} className={chartClass}>
             <AreaChart data={monthly} margin={{ left: -4, right: 8, top: 8 }}>
@@ -133,63 +123,43 @@ export function AdminDashboard({ branch }: { branch: BranchId }) {
           </ChartContainer>
         </Panel>
 
-        <Panel
-          title="Students by course"
-          description="Current enrolment"
-          className="lg:col-span-2"
-        >
-          <ChartContainer config={courseConfig} className={chartClass}>
-            <BarChart data={byCourse} margin={{ left: -24, right: 8, top: 8 }}>
+        <Panel title="Leads by source" description="This month's enquiries and how many were admitted">
+          <ChartContainer config={sourceConfig} className={chartClass}>
+            <BarChart data={sources} margin={{ left: -24, right: 8, top: 8 }}>
               <CartesianGrid vertical={false} />
-              <XAxis dataKey="course" tickLine={false} axisLine={false} tickMargin={8} interval={0} />
+              <XAxis dataKey="source" tickLine={false} axisLine={false} tickMargin={8} interval={0} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
               <ChartTooltip content={<ChartTooltipContent />} />
-              <Bar isAnimationActive={false} dataKey="students" fill="var(--color-students)" radius={[6, 6, 0, 0]} />
+              <ChartLegend content={<ChartLegendContent />} />
+              <Bar isAnimationActive={false} dataKey="leads" fill="var(--color-leads)" radius={[6, 6, 0, 0]} />
+              <Bar isAnimationActive={false} dataKey="admitted" fill="var(--color-admitted)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ChartContainer>
         </Panel>
-      </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Batch occupancy" description="Seats filled in each batch">
-          <ul className="space-y-4">
-            {batches.map((batch) => {
-              const enrolled = students.filter((s) => s.batchId === batch.id).length;
-              return (
-                <li key={batch.id}>
-                  <div className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{batch.name}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {batch.id} · {trainerById(batch.trainerId)?.name ?? "No trainer"}
-                      </p>
-                    </div>
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                      {enrolled}/{batch.capacity}
-                    </span>
-                  </div>
-                  <Progress value={(enrolled / batch.capacity) * 100} className="mt-2 h-1.5" />
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-
-        <Panel title="Top students" description="Highest lab points in this branch">
-          <RowList>
-            {leaderboard.map((student, i) => (
-              <Row
-                key={student.id}
-                title={student.name}
-                subtitle={`#${i + 1} · ${student.batchId} · ${student.labsCompleted} labs`}
-                leading={<Initials>{initials(student.name)}</Initials>}
-              >
-                <span className="font-mono text-sm text-primary">
-                  {labPoints(student).toLocaleString("en-IN")} pts
-                </span>
-              </Row>
-            ))}
-          </RowList>
+        <Panel title="Attendance by batch" description="This week, in percent">
+          <ChartContainer config={attendanceConfig} className={chartClass}>
+            <BarChart data={attendance} layout="vertical" margin={{ left: 8, right: 16, top: 8 }}>
+              <CartesianGrid horizontal={false} />
+              <XAxis type="number" domain={[0, 100]} tickLine={false} axisLine={false} />
+              <YAxis
+                type="category"
+                dataKey="batch"
+                width={84}
+                tickLine={false}
+                axisLine={false}
+                interval={0}
+              />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Bar
+                isAnimationActive={false}
+                dataKey="attendance"
+                fill="var(--color-attendance)"
+                radius={[0, 6, 6, 0]}
+                maxBarSize={22}
+              />
+            </BarChart>
+          </ChartContainer>
         </Panel>
       </div>
     </>

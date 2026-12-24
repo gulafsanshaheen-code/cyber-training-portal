@@ -24,6 +24,7 @@ import { Route as LabMonitorRouteImport } from './routes/lab-monitor'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as LiveClassesRouteImport } from './routes/live-classes'
 import { Route as StudentsRouteImport } from './routes/students'
+import { Route as UsersRouteImport } from './routes/users'
 import { Route as LabsIndexRouteImport } from './routes/labs.index'
 import { Route as LabsLabIdRouteImport } from './routes/labs.$labId'
 import { Route as MyBatchesIndexRouteImport } from './routes/my-batches.index'
@@ -108,6 +109,11 @@ const StudentsRoute = StudentsRouteImport.update({
   path: '/students',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UsersRoute = UsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabsIndexRoute = LabsIndexRouteImport.update({
   id: '/labs/',
   path: '/labs/',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/leads': typeof LeadsRoute
   '/live-classes': typeof LiveClassesRoute
   '/students': typeof StudentsRoute
+  '/users': typeof UsersRoute
   '/labs/$labId': typeof LabsLabIdRoute
   '/my-batches/$batchId': typeof MyBatchesBatchIdRoute
   '/verify/$certId': typeof VerifyCertIdRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByTo {
   '/leads': typeof LeadsRoute
   '/live-classes': typeof LiveClassesRoute
   '/students': typeof StudentsRoute
+  '/users': typeof UsersRoute
   '/labs/$labId': typeof LabsLabIdRoute
   '/my-batches/$batchId': typeof MyBatchesBatchIdRoute
   '/verify/$certId': typeof VerifyCertIdRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/leads': typeof LeadsRoute
   '/live-classes': typeof LiveClassesRoute
   '/students': typeof StudentsRoute
+  '/users': typeof UsersRoute
   '/labs/$labId': typeof LabsLabIdRoute
   '/my-batches/$batchId': typeof MyBatchesBatchIdRoute
   '/verify/$certId': typeof VerifyCertIdRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/live-classes'
     | '/students'
+    | '/users'
     | '/labs/$labId'
     | '/my-batches/$batchId'
     | '/verify/$certId'
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/live-classes'
     | '/students'
+    | '/users'
     | '/labs/$labId'
     | '/my-batches/$batchId'
     | '/verify/$certId'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/live-classes'
     | '/students'
+    | '/users'
     | '/labs/$labId'
     | '/my-batches/$batchId'
     | '/verify/$certId'
@@ -320,6 +332,7 @@ export interface RootRouteChildren {
   LeadsRoute: typeof LeadsRoute
   LiveClassesRoute: typeof LiveClassesRoute
   StudentsRoute: typeof StudentsRoute
+  UsersRoute: typeof UsersRoute
   LabsLabIdRoute: typeof LabsLabIdRoute
   MyBatchesBatchIdRoute: typeof MyBatchesBatchIdRoute
   VerifyCertIdRoute: typeof VerifyCertIdRoute
@@ -437,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/users': {
+      id: '/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/labs/': {
       id: '/labs/'
       path: '/labs'
@@ -512,6 +532,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeadsRoute: LeadsRoute,
   LiveClassesRoute: LiveClassesRoute,
   StudentsRoute: StudentsRoute,
+  UsersRoute: UsersRoute,
   LabsLabIdRoute: LabsLabIdRoute,
   MyBatchesBatchIdRoute: MyBatchesBatchIdRoute,
   VerifyCertIdRoute: VerifyCertIdRoute,

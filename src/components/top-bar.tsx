@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { branchName } from "@/data/admin";
 import { branches, DEMO_TODAY, type Role } from "@/data/mock";
 import { roleLabels } from "@/data/nav";
 import { useDemo } from "./demo-context";
@@ -15,7 +16,7 @@ import { useDemo } from "./demo-context";
 const roles: Role[] = ["student", "trainer", "staff", "admin"];
 
 export function TopBar() {
-  const { role, branch, setRole, setBranch } = useDemo();
+  const { role, scope, setRole, setScope } = useDemo();
   const navigate = useNavigate();
 
   return (
@@ -55,17 +56,23 @@ export function TopBar() {
             </SelectContent>
           </Select>
 
-          <Select value={branch} onValueChange={(value) => {
+          <Select
+            value={scope}
+            onValueChange={(value) => {
+              if (value === "all") return setScope("all");
               const picked = branches.find((item) => item.id === value);
-              if (picked) setBranch(picked.id);
-            }}>
-            <SelectTrigger aria-label="Branch" className="h-9 gap-2 rounded-lg bg-card md:w-36">
+              if (picked) setScope(picked.id);
+            }}
+          >
+            <SelectTrigger aria-label="Branch" className="h-9 gap-2 rounded-lg bg-card md:w-40">
               <div className="flex min-w-0 items-center gap-2">
                 <MapPin className="size-4 shrink-0 text-primary" />
-                <SelectValue>{branches.find((item) => item.id === branch)?.name}</SelectValue>
+                <SelectValue>{branchName(scope)}</SelectValue>
               </div>
             </SelectTrigger>
             <SelectContent>
+              {/* Only the admin works across branches. */}
+              {role === "admin" ? <SelectItem value="all">All branches</SelectItem> : null}
               {branches.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
                   {item.name}
