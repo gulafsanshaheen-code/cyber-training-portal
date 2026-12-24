@@ -117,7 +117,7 @@ export function AskData({ scope }: { scope: BranchScope }) {
   return (
     <section
       aria-labelledby="ask-data-title"
-      className="mb-4 rounded-2xl border border-primary/30 bg-card p-4 shadow-glow md:p-5"
+      className="mb-5 rounded-xl border border-border bg-card p-4 shadow-sm md:p-5"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
@@ -128,7 +128,7 @@ export function AskData({ scope }: { scope: BranchScope }) {
             Ask a question about the institute in plain words.
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-medium text-primary">
+        <span className="shrink-0 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 font-mono text-[11px] font-medium text-primary">
           AI assistant (preview)
         </span>
       </div>
