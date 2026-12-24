@@ -60,11 +60,40 @@ function SectionPage() {
   const { role } = useDemo();
   const section = Route.useParams().section;
   const admin = useAdmin();
+
+  // Keep role-specific legacy URLs working as well as the collision-free admin URLs.
   if (role === "admin") {
-    if (["courses", "lab-admin", "reports", "audit-log", "data-requests", "settings"].includes(section)) return <AdminSectionPage section={section} />;
-    const adminSections: Record<string, string> = { "admin-leads": "leads", "follow-ups": "follow-ups", admissions: "admissions", "admin-students": "students", "admin-fees": "fee-collection", "admin-attendance": "attendance", "academic-ops": "academic-ops" };
-    if (adminSections[section]) return <AdminOperationsPage section={adminSections[section]} scope={admin.scope} />;
+    const adminSections: Record<string, string> = {
+      "admin-leads": "leads",
+      leads: "leads",
+      "follow-ups": "follow-ups",
+      admissions: "admissions",
+      "admin-students": "students",
+      "admin-fees": "fee-collection",
+      "admin-attendance": "attendance",
+      attendance: "attendance",
+      "academic-ops": "academic-ops",
+    };
+    const target = adminSections[section];
+    if (target) return <AdminOperationsPage section={target} scope={admin.scope} />;
+    if (["courses", "lab-admin", "reports", "audit-log", "data-requests", "settings"].includes(section)) {
+      return <AdminSectionPage section={section} />;
+    }
   }
+
+  // Staff also needs a working admissions and enquiry workflow, scoped to its branch.
+  if (role === "staff") {
+    const staffSections: Record<string, string> = {
+      leads: "leads",
+      "follow-ups": "follow-ups",
+      admissions: "admissions",
+      students: "students",
+      "fee-collection": "fee-collection",
+    };
+    const target = staffSections[section];
+    if (target) return <AdminOperationsPage section={target} scope={admin.scope} />;
+  }
+
   return <Shell title={title} text="This page is not available for the selected role." />;
 }
 function Missing() {
