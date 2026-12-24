@@ -4,7 +4,7 @@ export type Role = "student" | "trainer" | "staff" | "admin";
 export type BranchId = "kolkata" | "delhi";
 export type CourseId = "eh" | "soc" | "wp" | "ns";
 export type LeadSource = "Website" | "Facebook" | "Google";
-export type LeadStatus = "New" | "Contacted" | "Demo Booked" | "Enrolled" | "Lost";
+export type LeadStatus = "New" | "Contacted" | "Demo Booked" | "Admitted" | "Lost";
 export type Difficulty = "Easy" | "Medium" | "Hard";
 
 export const DEMO_TODAY = "Thu, 24 Dec 2026";
@@ -278,14 +278,25 @@ export const students: Student[] = batches.flatMap((batch, batchIndex) => {
   });
 });
 
+/** Admissions counsellors per branch; the first one is the signed-in staff member of the demo. */
+export const counsellors: Record<BranchId, string[]> = {
+  kolkata: ["Priya Sharma", "Ritika Dey"],
+  delhi: ["Mohit Bansal", "Neha Arora"],
+};
+
 export interface Lead {
   id: string;
   name: string;
+  phone: string;
   source: LeadSource;
   status: LeadStatus;
   courseId: CourseId;
   branchId: BranchId;
+  /** Day the enquiry came in. */
   date: string;
+  counsellor: string;
+  /** Next follow-up as YYYY-MM-DD, or null when none is planned. */
+  followUp: string | null;
 }
 
 type LeadRow = [string, LeadSource, LeadStatus, CourseId, BranchId, string];
@@ -294,38 +305,47 @@ const leadRows: LeadRow[] = [
   ["Ritwik Halder", "Website", "New", "eh", "kolkata", "24 Dec"],
   ["Shalini Dey", "Facebook", "Contacted", "soc", "kolkata", "23 Dec"],
   ["Pritam Naskar", "Google", "Demo Booked", "wp", "kolkata", "23 Dec"],
-  ["Oindrila Sinha", "Website", "Enrolled", "eh", "kolkata", "21 Dec"],
+  ["Oindrila Sinha", "Website", "Admitted", "eh", "kolkata", "21 Dec"],
   ["Farhan Hossain", "Google", "New", "ns", "kolkata", "24 Dec"],
   ["Madhuri Kundu", "Facebook", "Lost", "soc", "kolkata", "18 Dec"],
   ["Tathagata Pal", "Google", "Contacted", "eh", "kolkata", "22 Dec"],
   ["Sreeja Nandi", "Website", "Demo Booked", "wp", "kolkata", "22 Dec"],
-  ["Bikram Shaw", "Facebook", "Enrolled", "ns", "kolkata", "19 Dec"],
-  ["Ankita Barman", "Google", "Enrolled", "soc", "kolkata", "17 Dec"],
+  ["Bikram Shaw", "Facebook", "Admitted", "ns", "kolkata", "19 Dec"],
+  ["Ankita Barman", "Google", "Admitted", "soc", "kolkata", "17 Dec"],
   ["Joydeep Maity", "Website", "Contacted", "eh", "kolkata", "20 Dec"],
   ["Rupsa Ganguly", "Facebook", "New", "wp", "kolkata", "24 Dec"],
   ["Saurabh Prasad", "Google", "Lost", "eh", "kolkata", "15 Dec"],
   ["Ankit Bansal", "Google", "New", "eh", "delhi", "24 Dec"],
   ["Ritu Sethi", "Website", "Contacted", "soc", "delhi", "23 Dec"],
   ["Mohit Dhingra", "Facebook", "Demo Booked", "ns", "delhi", "23 Dec"],
-  ["Sakshi Goel", "Google", "Enrolled", "eh", "delhi", "20 Dec"],
+  ["Sakshi Goel", "Google", "Admitted", "eh", "delhi", "20 Dec"],
   ["Tarun Negi", "Website", "New", "wp", "delhi", "24 Dec"],
   ["Pallak Khanna", "Facebook", "Contacted", "eh", "delhi", "22 Dec"],
   ["Zubair Ansari", "Google", "Demo Booked", "soc", "delhi", "21 Dec"],
-  ["Ishaan Bajaj", "Website", "Enrolled", "ns", "delhi", "18 Dec"],
+  ["Ishaan Bajaj", "Website", "Admitted", "ns", "delhi", "18 Dec"],
   ["Komal Rana", "Google", "Lost", "wp", "delhi", "16 Dec"],
   ["Deepak Solanki", "Facebook", "New", "soc", "delhi", "24 Dec"],
   ["Anjali Mathur", "Website", "Contacted", "eh", "delhi", "21 Dec"],
-  ["Rohan Luthra", "Google", "Enrolled", "soc", "delhi", "17 Dec"],
+  ["Rohan Luthra", "Google", "Admitted", "soc", "delhi", "17 Dec"],
 ];
+
+const leadPhone = (i: number) => `+91 98${String(31000000 + i * 271828).slice(0, 8)}`;
 
 export const leads: Lead[] = leadRows.map(([name, source, status, courseId, branchId, date], i) => ({
   id: `LD-${String(i + 1).padStart(3, "0")}`,
   name,
+  // The 7th lead gave the same number as the 1st: the pipeline flags both as possible duplicates.
+  phone: leadPhone(i === 6 ? 0 : i),
   source,
   status,
   courseId,
   branchId,
   date,
+  counsellor: counsellors[branchId][i % 2] ?? "",
+  followUp:
+    status === "Admitted" || status === "Lost"
+      ? null
+      : `2026-12-${String(24 + (i % 6)).padStart(2, "0")}`,
 }));
 
 /** Trend series for the charts, per branch. */

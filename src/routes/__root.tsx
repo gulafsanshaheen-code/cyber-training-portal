@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { AppSidebar } from "@/components/app-sidebar";
 import { DemoProvider } from "@/components/demo-context";
 import { TopBar } from "@/components/top-bar";
+import { StaffStateProvider } from "@/components/staff-state";
 import { StudentStateProvider } from "@/components/student-state";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
@@ -142,6 +143,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <DemoProvider>
         <StudentStateProvider>
+          <StaffStateProvider>
           {isPublicPage ? (
             <Outlet />
           ) : (
@@ -160,6 +162,7 @@ function RootComponent() {
             </SidebarProvider>
           )}
           <Toaster theme="dark" position="bottom-right" duration={3000} />
+          </StaffStateProvider>
         </StudentStateProvider>
       </DemoProvider>
     </QueryClientProvider>

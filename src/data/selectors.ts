@@ -1,5 +1,6 @@
 import {
   batches,
+  counsellors,
   courses,
   feePlans,
   labs,
@@ -51,11 +52,6 @@ export const initials = (name: string) =>
     .join("")
     .toUpperCase();
 
-const staffNames: Record<BranchId, string> = {
-  kolkata: "Ritika Dey",
-  delhi: "Mohit Bansal",
-};
-
 /** Who the demo pretends is signed in for a role and branch. */
 export function persona(role: Role, branch: BranchId): { name: string; title: string } {
   if (role === "student") {
@@ -66,7 +62,7 @@ export function persona(role: Role, branch: BranchId): { name: string; title: st
     const me = trainersIn(branch)[0];
     return { name: me?.name ?? "Trainer", title: me?.speciality ?? "Trainer" };
   }
-  if (role === "staff") return { name: staffNames[branch], title: "Admissions counsellor" };
+  if (role === "staff") return { name: counsellors[branch][0] ?? "Counsellor", title: "Admissions counsellor" };
   return { name: "Dr. Kaushik Roy", title: "Institute admin" };
 }
 

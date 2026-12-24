@@ -29,3 +29,36 @@ export function gstBreakup(total: number) {
   const cgst = round2(gst / 2);
   return { taxable, cgst, sgst: round2(gst - cgst), total };
 }
+
+/* ---------- Staff: leads, imports ---------- */
+
+const lastTenDigits = (phone: string) => phone.replace(/\D/g, "").slice(-10);
+
+/** Leads that share a phone number with another lead: shown as "Possible duplicate". */
+export function duplicateLeadIds(leads: { id: string; phone: string }[]): Set<string> {
+  const byPhone = new Map<string, string[]>();
+  for (const lead of leads) {
+    const phone = lastTenDigits(lead.phone);
+    byPhone.set(phone, [...(byPhone.get(phone) ?? []), lead.id]);
+  }
+  return new Set([...byPhone.values()].filter((ids) => ids.length > 1).flat());
+}
+
+/** Round-robin: new enquiries go to the counsellors in turn, starting with the first. */
+export const roundRobin = (team: string[], assignedSoFar: number) =>
+  team.length === 0 ? undefined : team[assignedSoFar % team.length];
+
+export const isValidMobile = (phone: string) => /^[6-9]\d{9}$/.test(lastTenDigits(phone)) &&
+  phone.replace(/\D/g, "").length >= 10;
+
+/** Problems that stop a spreadsheet row from being imported as a student. */
+export function importRowErrors(
+  row: { name: string; phone: string; batchId: string },
+  batchIds: string[],
+): string[] {
+  const errors: string[] = [];
+  if (!row.name.trim()) errors.push("Name is missing");
+  if (!isValidMobile(row.phone)) errors.push("Phone number must have 10 digits");
+  if (!batchIds.includes(row.batchId)) errors.push(`Batch ${row.batchId || "(blank)"} does not exist`);
+  return errors;
+}

@@ -35,14 +35,14 @@ const sourceConfig = {
   google: { label: "Google", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
-const statuses: LeadStatus[] = ["New", "Contacted", "Demo Booked", "Enrolled", "Lost"];
+const statuses: LeadStatus[] = ["New", "Contacted", "Demo Booked", "Admitted", "Lost"];
 const pipelineConfig = { leads: { label: "Leads", color: "var(--chart-1)" } } satisfies ChartConfig;
 
 export function StaffDashboard({ branch }: { branch: BranchId }) {
   const me = persona("staff", branch);
   const leads = leadsIn(branch);
   const students = studentsIn(branch);
-  const enrolled = leads.filter((lead) => lead.status === "Enrolled").length;
+  const enrolled = leads.filter((lead) => lead.status === "Admitted").length;
   const fees = students.map((student) => ({ student, ...feeSummary(student) }));
   const collected = fees.reduce((sum, f) => sum + f.paid, 0);
   const pending = fees.reduce((sum, f) => sum + f.outstanding, 0);

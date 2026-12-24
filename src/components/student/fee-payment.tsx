@@ -188,12 +188,18 @@ export function GstReceipt({
   student,
   course,
   branchLine,
+  gstin = "19AAAAA0000A1Z5",
+  modeLine,
   onClose,
 }: {
   row: FeeRow | null;
   student: { name: string; id: string };
   course: string;
   branchLine: string;
+  /** The branch's GST number; a sample value in the demo. */
+  gstin?: string;
+  /** How it was paid, such as "Cash · REF123". Defaults to the UPI reference. */
+  modeLine?: string;
   onClose: () => void;
 }) {
   const gst = row ? gstBreakup(row.amount) : null;
@@ -211,7 +217,7 @@ export function GstReceipt({
                 <p className="font-medium">Cryptus Cyber Institute</p>
                 <p className="text-xs text-muted-foreground">{branchLine}</p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  GSTIN 19AAAAA0000A1Z5 (sample) · SAC 999293
+                  GSTIN {gstin} (sample) · SAC 999293
                 </p>
               </div>
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
@@ -226,7 +232,7 @@ export function GstReceipt({
                 <dt className="text-muted-foreground">Paid on</dt>
                 <dd className="text-right">{row.paidOn}</dd>
                 <dt className="text-muted-foreground">Mode</dt>
-                <dd className="text-right font-mono text-xs">UPI · {row.txnRef}</dd>
+                <dd className="text-right font-mono text-xs">{modeLine ?? `UPI · ${row.txnRef}`}</dd>
               </dl>
               <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 border-t pt-3">
                 <dt className="text-muted-foreground">Taxable value</dt>

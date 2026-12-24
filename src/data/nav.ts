@@ -54,7 +54,8 @@ export const roleMenus: Record<Role, NavItem[]> = {
   trainer: [
     dashboard,
     { title: "My Batches", slug: "my-batches", icon: UsersRound },
-    { title: "Students", slug: "students", icon: GraduationCap },
+    // Not "students": that address is the staff student list.
+    { title: "Students", slug: "my-students", icon: GraduationCap },
     { title: "Attendance", slug: "attendance", icon: CalendarCheck },
     { title: "Lab Reviews", slug: "lab-reviews", icon: ClipboardCheck },
     { title: "Schedule", slug: "schedule", icon: CalendarDays },
@@ -64,7 +65,8 @@ export const roleMenus: Record<Role, NavItem[]> = {
     { title: "Leads", slug: "leads", icon: Target },
     { title: "Follow-ups", slug: "follow-ups", icon: PhoneCall },
     { title: "Admissions", slug: "admissions", icon: UserPlus },
-    { title: "Fee Collection", slug: "fee-collection", icon: IndianRupee },
+    { title: "Students", slug: "students", icon: GraduationCap },
+    { title: "Fees", slug: "fee-collection", icon: IndianRupee },
     { title: "Batches", slug: "batches", icon: UsersRound },
   ],
   admin: [
@@ -72,9 +74,10 @@ export const roleMenus: Record<Role, NavItem[]> = {
     { title: "Branches", slug: "branches", icon: Building2 },
     { title: "Courses", slug: "courses", icon: BookOpen },
     { title: "Batches", slug: "batches", icon: UsersRound },
-    { title: "Students", slug: "students", icon: GraduationCap },
+    // "students" and "leads" are the staff pages, so the admin ones get their own addresses.
+    { title: "Students", slug: "all-students", icon: GraduationCap },
     { title: "Trainers", slug: "trainers", icon: Users },
-    { title: "Leads", slug: "leads", icon: Target },
+    { title: "Leads", slug: "lead-reports", icon: Target },
     { title: "Finance", slug: "finance", icon: IndianRupee },
     // Not "labs": that address is the student's lab catalogue.
     { title: "Labs", slug: "lab-library", icon: FlaskConical },
