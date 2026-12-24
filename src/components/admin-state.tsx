@@ -230,6 +230,16 @@ export function useAdmin() {
         ...prev, courseActive: { ...prev.courseActive, [courseId]: active },
       }));
     },
+    updateCourse: (courseId: string, details: { name: string; durationWeeks: number; fee: number }) => {
+      const course = current.courses.find((item) => item.id === courseId);
+      if (!course || !details.name.trim() || !Number.isInteger(details.durationWeeks) || details.durationWeeks < 1 || details.fee < 0) return;
+      setData((prev) => logged("Course details edited", course.name + " → " + details.name + " · " + details.durationWeeks + " weeks · ₹" + details.fee.toLocaleString("en-IN"), "all")({
+        ...prev,
+        addedCourses: prev.addedCourses.some(item => item.id === courseId)
+          ? prev.addedCourses.map(item => item.id === courseId ? { ...item, ...details } : item)
+          : [...prev.addedCourses, { ...course, ...details }],
+      }));
+    },
     addBatch: (batch: Omit<AdminBatch, "id">) => {
       const prefix = batch.branchId === "kolkata" ? "KOL" : "DEL";
       setData((prev) => logged("Batch created", batch.name + " · " + batch.branchId + " · " + batch.courseId, batch.branchId)({
