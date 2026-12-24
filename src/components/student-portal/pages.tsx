@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Award, BookOpen, CalendarCheck, CheckCircle2, Circle, Clock3, CreditCard, FlaskConical, Trophy } from "lucide-react";
+import { Award, CheckCircle2, FlaskConical } from "lucide-react";
 import { DashboardHeader, Panel, Pill, Row, RowList, StatCard, StatGrid } from "@/components/dashboard/parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
