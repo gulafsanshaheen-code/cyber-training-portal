@@ -16,7 +16,7 @@ const DemoContext = createContext<DemoState | null>(null);
 
 /** Holds the role and branch picked in the top bar. Demo only: there is no sign-in. */
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>("student");
+  const [role, setRole] = useState<Role>("admin");
   const [branch, setBranch] = useState<BranchId>("kolkata");
   const [allBranches, setAllBranches] = useState(false);
 
