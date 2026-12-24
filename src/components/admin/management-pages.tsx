@@ -16,7 +16,7 @@ import { reports, formatCell, fillTemplate, retentionOptions, consentRecords, ty
 import { branchName } from "@/data/admin";
 import { downloadExcel } from "@/lib/excel";
 
-const dateRange = (rows: {date:string}[], from:string, to:string) => rows.filter(r => r.date >= from && r.date <= to);
+const dateRange = (rows: {date:string}[], from:string, to:string) => rows.filter(r => (from === "" || r.date >= from) && (to === "" || r.date <= to) && (from === "" || to === "" || from <= to));
 const money = (v:number) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v);
 
 export function AdminSectionPage({ section }: { section: string }) {
