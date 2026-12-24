@@ -292,6 +292,13 @@ export function useAdmin() {
         });
       });
     },
+    completeRequest: (requestId: string, outcome: "data exported" | "deletion simulated") => {
+      const request = baseRequests.find((item) => item.id === requestId);
+      if (!request) return;
+      setData((prev) => logged("Data request completed", request.student.name + ": " + request.type + " · " + outcome, request.student.branchId)({
+        ...prev, requestStatus: { ...prev.requestStatus, [requestId]: "Completed" },
+      }));
+    },
 
     saveBranch: (details: BranchDetails) => {
       setData((prev) => logged("Branch settings changed", details.name + " contact and statutory details updated", details.id)({
