@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Download, FileSpreadsheet, LockKeyhole, Plus, ShieldCheck, SlidersHorizontal, Trash2 } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, LockKeyhole, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useAdmin } from "@/components/admin-state";
 import { AdminHeader, EmptyRow, TableCard } from "@/components/admin/bits";
@@ -12,12 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { branches, trainers, students } from "@/data/mock";
-import { reports, formatCell, fillTemplate, retentionOptions, type ReportId, type BranchScope } from "@/data/admin";
+import { reports, formatCell, fillTemplate, retentionOptions, consentRecords, type ReportId, type BranchScope } from "@/data/admin";
 import { branchName } from "@/data/admin";
 import { downloadExcel } from "@/lib/excel";
-import { formatINRShort } from "@/lib/format";
-import { courses as courseCatalog } from "@/data/mock";
-import { userRoles } from "@/data/rules";
 
 const dateRange = (rows: {date:string}[], from:string, to:string) => rows.filter(r => r.date >= from && r.date <= to);
 const money = (v:number) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v);
@@ -41,7 +38,6 @@ function CoursesPage() {
   const [branchId,setBranchId]=useState<BranchScope>(scope === "all" ? "kolkata" : scope);
   const [trainerId,setTrainerId]=useState(trainers[0]?.id ?? "");
   const visibleBatches=batches.filter(b=>scope==="all"||b.branchId===scope);
-  const visibleCourses=courses;
   const visibleEnrolments=enrolments.filter(e=>visibleBatches.some(b=>b.id===e.batchId));
   return <>
     <AdminHeader title="Courses and Batches" subtitle="Manage course catalogue, delivery batches, trainer assignments and student enrolments." />
@@ -54,7 +50,7 @@ function CoursesPage() {
           <Button type="submit" size="sm"><Plus className="size-4"/> Add</Button>
         </form>
         <TableCard><Table><TableHeader><TableRow><TableHead>Course</TableHead><TableHead>Duration</TableHead><TableHead>Fee</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>
-          {visibleCourses.map(c=><TableRow key={c.id}><TableCell className="font-medium">{c.name}</TableCell><TableCell>{c.durationWeeks} weeks</TableCell><TableCell>{money(c.fee)}</TableCell><TableCell><div className="flex items-center gap-2"><Switch checked={c.active} onCheckedChange={v=>setCourseActive(c.id,v)} aria-label={`Set ${c.name} active`}/><span className="text-xs text-muted-foreground">{c.active?"Active":"Paused"}</span></div></TableCell></TableRow>)}
+          {courses.map(c=><TableRow key={c.id}><TableCell className="font-medium">{c.name}</TableCell><TableCell>{c.durationWeeks} weeks</TableCell><TableCell>{money(c.fee)}</TableCell><TableCell><div className="flex items-center gap-2"><Switch checked={c.active} onCheckedChange={v=>setCourseActive(c.id,v)} aria-label={`Set ${c.name} active`}/><span className="text-xs text-muted-foreground">{c.active?"Active":"Paused"}</span></div></TableCell></TableRow>)}
         </TableBody></Table></TableCard>
       </Panel>
       <Panel title="Batch management" description={`${visibleBatches.length} batches in ${branchName(scope)}`}>
@@ -70,7 +66,7 @@ function CoursesPage() {
         </TableBody></Table></TableCard>
       </Panel>
     </div>
-    <Panel title="Student enrolments" description="Move an active student to another batch or withdraw their enrolment." >
+    <Panel title="Student enrolments" description="Move an active student to another batch or withdraw their enrolment.">
       <TableCard><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Current batch</TableHead><TableHead>Change enrolment</TableHead></TableRow></TableHeader><TableBody>
         {visibleEnrolments.map(({student,batchId})=><TableRow key={student.id}><TableCell><p className="font-medium">{student.name}</p><p className="text-xs text-muted-foreground">{student.id}</p></TableCell><TableCell>{batchId}</TableCell><TableCell><Select value={batchId} onValueChange={v=>setEnrolment(student.id,v==="withdrawn"?null:v)}><SelectTrigger className="h-8 w-48"><SelectValue/></SelectTrigger><SelectContent>{visibleBatches.map(b=><SelectItem key={b.id} value={b.id}>{b.id}</SelectItem>)}<SelectItem value="withdrawn">Withdraw student</SelectItem></SelectContent></Select></TableCell></TableRow>)}
       </TableBody></Table></TableCard>
@@ -82,9 +78,7 @@ function LabsPage() {
   const {labs,labsStopped,setLabLimit,setLabsStopped}=useAdmin(); const [confirm,setConfirm]=useState(false);
   const running=labs.reduce((n,l)=>n+l.sessions,0);
   return <>
-    <AdminHeader title="Labs admin" subtitle="Control lab templates, concurrent capacity and automated health checks." >
-      <Pill tone={labsStopped?"danger":"primary"}>{labsStopped?"Emergency stop active":"All systems operational"}</Pill>
-    </AdminHeader>
+    <AdminHeader title="Labs admin" subtitle="Control lab templates, concurrent capacity and automated health checks."><Pill tone={labsStopped?"danger":"primary"}>{labsStopped?"Emergency stop active":"All systems operational"}</Pill></AdminHeader>
     <div className="grid gap-4 md:grid-cols-3">
       <Panel title="Nightly test" description="Last automated template validation"><p className="font-display text-3xl font-semibold">9 <span className="text-base font-normal text-muted-foreground">Passed</span></p><p className="mt-1 text-sm text-destructive">1 Failed · review required</p></Panel>
       <Panel title="Concurrent sessions" description="Across all branches"><p className="font-display text-3xl font-semibold tabular-nums">{running} <span className="text-base text-muted-foreground">/ 50</span></p><div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{width:`${Math.min(100,running/50*100)}%`}}/></div><p className="mt-2 text-xs text-muted-foreground">{Math.round(running/50*100)}% of global capacity in use</p></Panel>
@@ -109,8 +103,8 @@ function ReportsPage() {
     <Panel title="Report builder" description="Choose a report and reporting period.">
       <div className="grid gap-3 sm:grid-cols-3">
         <div><Label>Report type</Label><Select value={reportId} onValueChange={v=>setReportId(v as ReportId)}><SelectTrigger className="mt-1"><SelectValue/></SelectTrigger><SelectContent>{reports.map(r=><SelectItem key={r.id} value={r.id}>{r.title}</SelectItem>)}</SelectContent></Select></div>
-        <div><Label htmlFor="report-from">From</Label><Input id="report-from" type="date" className="mt-1" value={from} onChange={e=>setFrom(e.target.value)}/></div>
-        <div><Label htmlFor="report-to">To</Label><Input id="report-to" type="date" className="mt-1" value={to} onChange={e=>setTo(e.target.value)}/></div>
+        <div><Label htmlFor="report-from">From</Label><Input id="report-from" type="date" className="mt-1" value={from} onChange={e=>setFrom(e.target.value}/></div>
+        <div><Label htmlFor="report-to">To</Label><Input id="report-to" type="date" className="mt-1" value={to} onChange={e=>setTo(e.target.value}/></div>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">{rows.length} records · {branchName(scope)} · {report.description}</p><Button onClick={()=>void downloadExcel(`cryptus-${report.id}-report.xlsx`,report.title,["Date",...report.columns.map(c=>c.label)],exportRows).then(()=>toast.success("Excel export downloaded")).catch(()=>toast.error("Export failed"))}><FileSpreadsheet className="size-4"/> Export Excel</Button></div>
     </Panel>
@@ -128,21 +122,17 @@ function AuditPage() {
 }
 
 function DataRequestsPage() {
-  const {requests,advanceRequest,covers}=useAdmin(); const rows=requests.filter(r=>covers(r.student.branchId));
+  const {requests,advanceRequest,covers,scope}=useAdmin(); const rows=requests.filter(r=>covers(r.student.branchId));
   const [tab,setTab]=useState<"requests"|"consent">("requests");
   return <>
     <AdminHeader title="Data requests" subtitle="Handle student privacy requests and review consent history."/>
     <div className="mb-4 flex gap-2"><Button variant={tab==="requests"?"default":"outline"} onClick={()=>setTab("requests")}>Student requests ({rows.length})</Button><Button variant={tab==="consent"?"default":"outline"} onClick={()=>setTab("consent")}>Consent records</Button></div>
-    {tab==="requests"?<TableCard><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Request</TableHead><TableHead>Requested</TableHead><TableHead>Due by</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{rows.map(r=><TableRow key={r.id}><TableCell><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted-foreground">{r.student.id}</p></TableCell><TableCell>{r.type}</TableCell><TableCell>{r.requested}</TableCell><TableCell>{r.due}</TableCell><TableCell><Pill tone={r.status==="Completed"?"primary":r.status==="Pending"?"danger":"muted"}>{r.status}</Pill></TableCell><TableCell><Button size="sm" variant="outline" disabled={r.status==="Completed"} onClick={()=>{advanceRequest(r.id);toast.success("Request status updated");}}>Advance status</Button></TableCell></TableRow>)}</TableBody></Table></TableCard>:<ConsentTable scope={scopeOf(covers)} />}
+    {tab==="requests"?<TableCard><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Request</TableHead><TableHead>Requested</TableHead><TableHead>Due by</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{rows.map(r=><TableRow key={r.id}><TableCell><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted-foreground">{r.student.id}</p></TableCell><TableCell>{r.type}</TableCell><TableCell>{r.requested}</TableCell><TableCell>{r.due}</TableCell><TableCell><Pill tone={r.status==="Completed"?"primary":r.status==="Pending"?"danger":"muted"}>{r.status}</Pill></TableCell><TableCell><Button size="sm" variant="outline" disabled={r.status==="Completed"} onClick={()=>{advanceRequest(r.id);toast.success("Request status updated");}}>Advance status</Button></TableCell></TableRow>)}</TableBody></Table></TableCard>:<ConsentTable scope={scope}/>}
   </>;
 }
-function scopeOf(covers:(branchId:BranchScope)=>boolean):BranchScope { return covers("all")?"all":"kolkata"; }
 function ConsentTable({scope}:{scope:BranchScope}) {
-  const {consentRecords}=useAdmin() as ReturnType<typeof useAdmin> & {consentRecords?:never};
-  void consentRecords;
   const [filter,setFilter]=useState("all");
-  const consentRows=useMemo(()=>students.filter(s=>scope==="all"||s.branchId===scope).slice(0,12).map((s,i)=>({id:`CN-${510+i}`,student:s,purpose:["WhatsApp updates","Class recordings","Marketing messages","Photos on social media"][i%4]!,state:i%4===3?"Withdrawn":"Given",date:`2026-12-${String(2+i).padStart(2,"0")}`,source:i%4===3?"Student portal":"Admission form"})),[scope]);
-  const visible=consentRows.filter(r=>filter==="all"||r.state===filter);
+  const visible=consentRecords.filter(r=>(scope==="all"||r.student.branchId===scope)&&(filter==="all"||r.state===filter));
   return <Panel title="Consent records" description="Recorded permissions and withdrawals from student onboarding."><div className="mb-3 flex justify-end"><Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-40"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">All consent</SelectItem><SelectItem value="Given">Given</SelectItem><SelectItem value="Withdrawn">Withdrawn</SelectItem></SelectContent></Select></div><TableCard><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Purpose</TableHead><TableHead>Consent</TableHead><TableHead>Date</TableHead><TableHead>Source</TableHead></TableRow></TableHeader><TableBody>{visible.map(r=><TableRow key={r.id}><TableCell>{r.student.name}</TableCell><TableCell>{r.purpose}</TableCell><TableCell><Pill tone={r.state==="Given"?"primary":"danger"}>{r.state}</Pill></TableCell><TableCell>{r.date}</TableCell><TableCell>{r.source}</TableCell></TableRow>)}</TableBody></Table></TableCard></Panel>;
 }
 
@@ -165,9 +155,7 @@ function SettingsPage() {
         <p className="mt-3 text-xs text-muted-foreground">Current policy: {autoDelete?"Automatic deletion enabled":"Manual review required"} after {retentionDays} days.</p>
       </Panel>
     </div>
-    <Panel title="Notification templates" description="Edit reusable messages sent to students and staff.">
-      <div className="space-y-4">{templates.map(t=><TemplateEditor key={t.id} template={t} onSave={(enabled,text)=>{saveTemplate(t.id,enabled,text);toast.success(`${t.name} saved`);}}/>)}</div>
-    </Panel>
+    <Panel title="Notification templates" description="Edit reusable messages sent to students and staff."><div className="space-y-4">{templates.map(t=><TemplateEditor key={t.id} template={t} onSave={(enabled,text)=>{saveTemplate(t.id,enabled,text);toast.success(`${t.name} saved`);}}/>)}</div></Panel>
   </>;
 }
 function TemplateEditor({template,onSave}:{template:{id:string;name:string;channel:string;enabled:boolean;text:string};onSave:(enabled:boolean,text:string)=>void}) {
