@@ -45,3 +45,9 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Project rules
+- Frontend-only demo: all data is sample data in `src/data/` (records in `mock.ts`, derived values in `selectors.ts`, role menus in `nav.ts`); no backend, database or sign-in. Why: the user asked for a mock-data demo.
+- Role and branch come from `useDemo()` (`src/components/demo-context.tsx`); dashboards take the branch and filter the sample data by it. Why: one switcher drives every screen.
+- Menu items other than the dashboard render the placeholder route `src/routes/$section.tsx`; replace an entry with its own route file when that page gets built. Why: only the shell and dashboards exist so far.
+- Dark-only theme: the navy and green tokens live in `:root` of `src/styles.css`, one green accent. Why: the user's chosen look.

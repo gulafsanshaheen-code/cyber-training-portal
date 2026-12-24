@@ -1,23 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
+import { StaffDashboard } from "@/components/dashboard/staff-dashboard";
+import { StudentDashboard } from "@/components/dashboard/student-dashboard";
+import { TrainerDashboard } from "@/components/dashboard/trainer-dashboard";
+import { useDemo } from "@/components/demo-context";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const description =
+  "Role dashboards for students, trainers, staff and admins of the Cryptus cybersecurity institute. Demo with sample data.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard · Cryptus Cyber Portal" },
+      { name: "description", content: description },
+      { property: "og:title", content: "Dashboard · Cryptus Cyber Portal" },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const { role, branch } = useDemo();
+  if (role === "trainer") return <TrainerDashboard branch={branch} />;
+  if (role === "staff") return <StaffDashboard branch={branch} />;
+  if (role === "admin") return <AdminDashboard branch={branch} />;
+  return <StudentDashboard branch={branch} />;
 }
