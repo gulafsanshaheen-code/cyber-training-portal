@@ -12,13 +12,7 @@ export function DashboardHeader({
   subtitle: string;
 }) {
   return (
-    <div className="mb-6">
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{eyebrow}</p>
-      <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight md:text-3xl">
-        {title}
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-    </div>
+    <div className="mb-7 border-b border-border pb-5"><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p><h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground md:text-[30px]">{title}</h1><p className="mt-1.5 max-w-3xl text-sm leading-6 text-muted-foreground">{subtitle}</p></div>
   );
 }
 
@@ -42,8 +36,8 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-card p-4 md:p-5",
-        highlight && "border-primary/30 shadow-glow",
+        "rounded-xl border border-border bg-card p-4 shadow-sm md:p-5",
+        highlight && "border-primary/35",
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -70,7 +64,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("min-w-0 rounded-2xl border bg-card p-4 md:p-5", className)}>
+    <section className={cn("min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm md:p-5", className)}>
       <h2 className="font-display text-base font-semibold">{title}</h2>
       {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
       <div className="mt-4">{children}</div>
