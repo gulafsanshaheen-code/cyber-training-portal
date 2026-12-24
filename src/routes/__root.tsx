@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,7 +15,9 @@ import appCss from "../styles.css?url";
 import { AppSidebar } from "@/components/app-sidebar";
 import { DemoProvider } from "@/components/demo-context";
 import { TopBar } from "@/components/top-bar";
+import { StudentStateProvider } from "@/components/student-state";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -129,24 +132,35 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Certificate verification is a public page: it shows without the portal's sidebar and top bar.
+  const isPublicPage = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/verify/"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <DemoProvider>
-        <SidebarProvider>
-          <div className="flex min-h-screen w-full">
-            <AppSidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <TopBar />
-              <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
-                <div className="mx-auto w-full max-w-7xl">
-                  <Outlet />
+        <StudentStateProvider>
+          {isPublicPage ? (
+            <Outlet />
+          ) : (
+            <SidebarProvider>
+              <div className="flex min-h-screen w-full">
+                <AppSidebar />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <TopBar />
+                  <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
+                    <div className="mx-auto w-full max-w-7xl">
+                      <Outlet />
+                    </div>
+                  </main>
                 </div>
-              </main>
-            </div>
-          </div>
-        </SidebarProvider>
+              </div>
+            </SidebarProvider>
+          )}
+          <Toaster theme="dark" position="bottom-right" duration={3000} />
+        </StudentStateProvider>
       </DemoProvider>
     </QueryClientProvider>
   );

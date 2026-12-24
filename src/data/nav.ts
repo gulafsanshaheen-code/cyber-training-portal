@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ClipboardCheck,
+  ClipboardList,
   FlaskConical,
   GraduationCap,
   IndianRupee,
@@ -17,6 +18,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
+  Video,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "./mock";
@@ -41,6 +43,8 @@ export const roleMenus: Record<Role, NavItem[]> = {
   student: [
     dashboard,
     { title: "My Courses", slug: "my-courses", icon: BookOpen },
+    { title: "Live Classes", slug: "live-classes", icon: Video },
+    { title: "Assignments & Quizzes", slug: "assignments", icon: ClipboardList },
     { title: "Labs", slug: "labs", icon: FlaskConical },
     { title: "Attendance", slug: "attendance", icon: CalendarCheck },
     { title: "Fees", slug: "fees", icon: IndianRupee },
@@ -72,7 +76,8 @@ export const roleMenus: Record<Role, NavItem[]> = {
     { title: "Trainers", slug: "trainers", icon: Users },
     { title: "Leads", slug: "leads", icon: Target },
     { title: "Finance", slug: "finance", icon: IndianRupee },
-    { title: "Labs", slug: "labs", icon: FlaskConical },
+    // Not "labs": that address is the student's lab catalogue.
+    { title: "Labs", slug: "lab-library", icon: FlaskConical },
     { title: "Reports", slug: "reports", icon: BarChart3 },
     { title: "Settings", slug: "settings", icon: Settings },
   ],

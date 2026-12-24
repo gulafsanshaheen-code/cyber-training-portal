@@ -135,11 +135,11 @@ export interface Batch {
 export const batches: Batch[] = [
   {
     id: "KOL-EH-07",
-    name: "Ethical Hacking · Weekday AM",
+    name: "Ethical Hacking - Jan Evening",
     courseId: "eh",
     branchId: "kolkata",
     trainerId: "t1",
-    timing: "Mon–Fri · 10:00–12:00",
+    timing: "Mon, Wed, Fri · 19:00–21:00",
     room: "Lab 1",
     startDate: "12 Oct 2026",
     capacity: 10,
@@ -240,7 +240,7 @@ export interface Student {
 
 // In batch order: the first 21 study in Kolkata, the last 19 in Delhi.
 const studentNames = [
-  "Arjun Banerjee", "Priya Chatterjee", "Sourav Mukherjee", "Ananya Ghosh", "Rohit Das",
+  "Ananya Roy", "Priya Chatterjee", "Sourav Mukherjee", "Ananya Ghosh", "Rohit Das",
   "Sneha Roy", "Debanjan Sen", "Ishita Bose", "Subhajit Dutta", "Tanisha Saha",
   "Aritra Mondal", "Moumita Paul", "Kunal Sarkar", "Riya Majumdar", "Sayan Biswas",
   "Pooja Agarwal", "Abhishek Jha", "Trisha Chakraborty", "Soham Mitra", "Nandini Guha",

@@ -49,5 +49,7 @@ Common findings:
 ## Project rules
 - Frontend-only demo: all data is sample data in `src/data/` (records in `mock.ts`, derived values in `selectors.ts`, role menus in `nav.ts`); no backend, database or sign-in. Why: the user asked for a mock-data demo.
 - Role and branch come from `useDemo()` (`src/components/demo-context.tsx`); dashboards take the branch and filter the sample data by it. Why: one switcher drives every screen.
-- Menu items other than the dashboard render the placeholder route `src/routes/$section.tsx`; replace an entry with its own route file when that page gets built. Why: only the shell and dashboards exist so far.
+- A menu item without its own route file renders the placeholder route `src/routes/$section.tsx`; give a page its own route file (flat names such as `labs.$labId.tsx`) when it gets built. Why: pages are built role by role.
+- Student pages read the signed-in student and what they did this visit (labs solved, hints, instalments paid, ratings) from `useStudent()` in `src/components/student-state.tsx`; it is in memory only. Their content is in `src/data/student.ts`, and rules that decide points, flags, countdown and GST are pure functions in `src/data/rules.ts` with tests. Why: no backend, and the rules must stay testable.
+- `/verify/$certId` is public: `__root.tsx` renders it without the sidebar and top bar. Why: outsiders open it from a certificate's QR code.
 - Dark-only theme: the navy and green tokens live in `:root` of `src/styles.css`, one green accent. Why: the user's chosen look.

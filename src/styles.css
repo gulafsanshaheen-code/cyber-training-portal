@@ -142,3 +142,31 @@
     font-family: var(--font-sans);
   }
 }
+
+/* The student's name drifting across a lesson video, to discourage screen recording. */
+@keyframes watermark-drift {
+  0% {
+    left: 4%;
+    top: 10%;
+  }
+  25% {
+    left: 52%;
+    top: 34%;
+  }
+  50% {
+    left: 16%;
+    top: 78%;
+  }
+  75% {
+    left: 58%;
+    top: 62%;
+  }
+  100% {
+    left: 4%;
+    top: 10%;
+  }
+}
+
+@utility animate-watermark {
+  animation: watermark-drift 26s linear infinite;
+}

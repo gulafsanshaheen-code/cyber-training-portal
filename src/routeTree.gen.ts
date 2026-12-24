@@ -11,6 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectionRouteImport } from './routes/$section'
+import { Route as AssignmentsRouteImport } from './routes/assignments'
+import { Route as CertificatesRouteImport } from './routes/certificates'
+import { Route as FeesRouteImport } from './routes/fees'
+import { Route as LiveClassesRouteImport } from './routes/live-classes'
+import { Route as LabsIndexRouteImport } from './routes/labs.index'
+import { Route as LabsLabIdRouteImport } from './routes/labs.$labId'
+import { Route as MyCoursesIndexRouteImport } from './routes/my-courses.index'
+import { Route as VerifyCertIdRouteImport } from './routes/verify.$certId'
+import { Route as MyCoursesCourseIdIndexRouteImport } from './routes/my-courses.$courseId.index'
+import { Route as MyCoursesCourseIdLessonIdRouteImport } from './routes/my-courses.$courseId.$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +32,159 @@ const SectionRoute = SectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssignmentsRoute = AssignmentsRouteImport.update({
+  id: '/assignments',
+  path: '/assignments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CertificatesRoute = CertificatesRouteImport.update({
+  id: '/certificates',
+  path: '/certificates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeesRoute = FeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveClassesRoute = LiveClassesRouteImport.update({
+  id: '/live-classes',
+  path: '/live-classes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsIndexRoute = LabsIndexRouteImport.update({
+  id: '/labs/',
+  path: '/labs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsLabIdRoute = LabsLabIdRouteImport.update({
+  id: '/labs/$labId',
+  path: '/labs/$labId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyCoursesIndexRoute = MyCoursesIndexRouteImport.update({
+  id: '/my-courses/',
+  path: '/my-courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyCertIdRoute = VerifyCertIdRouteImport.update({
+  id: '/verify/$certId',
+  path: '/verify/$certId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyCoursesCourseIdIndexRoute = MyCoursesCourseIdIndexRouteImport.update({
+  id: '/my-courses/$courseId/',
+  path: '/my-courses/$courseId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyCoursesCourseIdLessonIdRoute =
+  MyCoursesCourseIdLessonIdRouteImport.update({
+    id: '/my-courses/$courseId/$lessonId',
+    path: '/my-courses/$courseId/$lessonId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/assignments': typeof AssignmentsRoute
+  '/certificates': typeof CertificatesRoute
+  '/fees': typeof FeesRoute
+  '/live-classes': typeof LiveClassesRoute
+  '/labs/$labId': typeof LabsLabIdRoute
+  '/verify/$certId': typeof VerifyCertIdRoute
+  '/labs/': typeof LabsIndexRoute
+  '/my-courses/': typeof MyCoursesIndexRoute
+  '/my-courses/$courseId/$lessonId': typeof MyCoursesCourseIdLessonIdRoute
+  '/my-courses/$courseId/': typeof MyCoursesCourseIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/assignments': typeof AssignmentsRoute
+  '/certificates': typeof CertificatesRoute
+  '/fees': typeof FeesRoute
+  '/live-classes': typeof LiveClassesRoute
+  '/labs/$labId': typeof LabsLabIdRoute
+  '/verify/$certId': typeof VerifyCertIdRoute
+  '/labs': typeof LabsIndexRoute
+  '/my-courses': typeof MyCoursesIndexRoute
+  '/my-courses/$courseId/$lessonId': typeof MyCoursesCourseIdLessonIdRoute
+  '/my-courses/$courseId': typeof MyCoursesCourseIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$section': typeof SectionRoute
+  '/assignments': typeof AssignmentsRoute
+  '/certificates': typeof CertificatesRoute
+  '/fees': typeof FeesRoute
+  '/live-classes': typeof LiveClassesRoute
+  '/labs/$labId': typeof LabsLabIdRoute
+  '/verify/$certId': typeof VerifyCertIdRoute
+  '/labs/': typeof LabsIndexRoute
+  '/my-courses/': typeof MyCoursesIndexRoute
+  '/my-courses/$courseId/$lessonId': typeof MyCoursesCourseIdLessonIdRoute
+  '/my-courses/$courseId/': typeof MyCoursesCourseIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$section'
+  fullPaths:
+    | '/'
+    | '/$section'
+    | '/assignments'
+    | '/certificates'
+    | '/fees'
+    | '/live-classes'
+    | '/labs/$labId'
+    | '/verify/$certId'
+    | '/labs/'
+    | '/my-courses/'
+    | '/my-courses/$courseId/$lessonId'
+    | '/my-courses/$courseId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$section'
-  id: '__root__' | '/' | '/$section'
+  to:
+    | '/'
+    | '/$section'
+    | '/assignments'
+    | '/certificates'
+    | '/fees'
+    | '/live-classes'
+    | '/labs/$labId'
+    | '/verify/$certId'
+    | '/labs'
+    | '/my-courses'
+    | '/my-courses/$courseId/$lessonId'
+    | '/my-courses/$courseId'
+  id:
+    | '__root__'
+    | '/'
+    | '/$section'
+    | '/assignments'
+    | '/certificates'
+    | '/fees'
+    | '/live-classes'
+    | '/labs/$labId'
+    | '/verify/$certId'
+    | '/labs/'
+    | '/my-courses/'
+    | '/my-courses/$courseId/$lessonId'
+    | '/my-courses/$courseId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SectionRoute: typeof SectionRoute
+  AssignmentsRoute: typeof AssignmentsRoute
+  CertificatesRoute: typeof CertificatesRoute
+  FeesRoute: typeof FeesRoute
+  LiveClassesRoute: typeof LiveClassesRoute
+  LabsLabIdRoute: typeof LabsLabIdRoute
+  VerifyCertIdRoute: typeof VerifyCertIdRoute
+  LabsIndexRoute: typeof LabsIndexRoute
+  MyCoursesIndexRoute: typeof MyCoursesIndexRoute
+  MyCoursesCourseIdLessonIdRoute: typeof MyCoursesCourseIdLessonIdRoute
+  MyCoursesCourseIdIndexRoute: typeof MyCoursesCourseIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +203,92 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assignments': {
+      id: '/assignments'
+      path: '/assignments'
+      fullPath: '/assignments'
+      preLoaderRoute: typeof AssignmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/certificates': {
+      id: '/certificates'
+      path: '/certificates'
+      fullPath: '/certificates'
+      preLoaderRoute: typeof CertificatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fees': {
+      id: '/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof FeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-classes': {
+      id: '/live-classes'
+      path: '/live-classes'
+      fullPath: '/live-classes'
+      preLoaderRoute: typeof LiveClassesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/': {
+      id: '/labs/'
+      path: '/labs'
+      fullPath: '/labs/'
+      preLoaderRoute: typeof LabsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs/$labId': {
+      id: '/labs/$labId'
+      path: '/labs/$labId'
+      fullPath: '/labs/$labId'
+      preLoaderRoute: typeof LabsLabIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-courses/': {
+      id: '/my-courses/'
+      path: '/my-courses'
+      fullPath: '/my-courses/'
+      preLoaderRoute: typeof MyCoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/$certId': {
+      id: '/verify/$certId'
+      path: '/verify/$certId'
+      fullPath: '/verify/$certId'
+      preLoaderRoute: typeof VerifyCertIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-courses/$courseId/': {
+      id: '/my-courses/$courseId/'
+      path: '/my-courses/$courseId'
+      fullPath: '/my-courses/$courseId/'
+      preLoaderRoute: typeof MyCoursesCourseIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-courses/$courseId/$lessonId': {
+      id: '/my-courses/$courseId/$lessonId'
+      path: '/my-courses/$courseId/$lessonId'
+      fullPath: '/my-courses/$courseId/$lessonId'
+      preLoaderRoute: typeof MyCoursesCourseIdLessonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SectionRoute: SectionRoute,
+  AssignmentsRoute: AssignmentsRoute,
+  CertificatesRoute: CertificatesRoute,
+  FeesRoute: FeesRoute,
+  LiveClassesRoute: LiveClassesRoute,
+  LabsLabIdRoute: LabsLabIdRoute,
+  VerifyCertIdRoute: VerifyCertIdRoute,
+  LabsIndexRoute: LabsIndexRoute,
+  MyCoursesIndexRoute: MyCoursesIndexRoute,
+  MyCoursesCourseIdLessonIdRoute: MyCoursesCourseIdLessonIdRoute,
+  MyCoursesCourseIdIndexRoute: MyCoursesCourseIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

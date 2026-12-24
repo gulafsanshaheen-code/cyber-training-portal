@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/chart";
 import { courses, labs, trends, weeks, type BranchId } from "@/data/mock";
 import { batchById, feeSummary, labPoints, studentsIn, trainerById } from "@/data/selectors";
+import { useStudent } from "@/components/student-state";
 import { formatINR } from "@/lib/format";
 import { chartClass, DashboardHeader, Panel, Pill, Row, RowList, StatCard, StatGrid } from "./parts";
 
@@ -19,31 +20,35 @@ const labsConfig = {
 
 export function StudentDashboard({ branch }: { branch: BranchId }) {
   const peers = studentsIn(branch);
-  const me = peers[0];
-  if (!me) return null;
+  // Labs solved and instalments paid during this visit show up here too.
+  const student = useStudent();
+  const me = {
+    ...student.me,
+    instalmentsPaid: student.me.instalmentsPaid + student.instalmentsPaidNow,
+  };
 
   const batch = batchById(me.batchId);
   const trainer = batch ? trainerById(batch.trainerId) : undefined;
   const course = courses.find((c) => c.id === me.courseId);
   const fees = feeSummary(me);
-  const points = labPoints(me);
+  const { points, labsDone } = student;
   const rank =
     1 + peers.filter((peer) => labPoints(peer) > points).length;
 
   const weekly = weeks.map((week, i) => ({ week, points: trends[branch].weeklyPoints[i] ?? 0 }));
   const categories = [...new Set(labs.map((lab) => lab.category))].map((category) => {
     const inCategory = labs.map((lab, i) => ({ lab, i })).filter((x) => x.lab.category === category);
-    const done = inCategory.filter((x) => x.i < me.labsCompleted).length;
+    const done = inCategory.filter((x) => student.isLabDone(x.lab.id)).length;
     return { category, done, left: inCategory.length - done };
   });
-  const days = ["Mon, 28 Dec", "Tue, 29 Dec", "Wed, 30 Dec", "Thu, 31 Dec"];
+  const days = ["Mon, 28 Dec", "Wed, 30 Dec", "Fri, 1 Jan", "Mon, 4 Jan"];
 
   return (
     <>
       <DashboardHeader
         eyebrow={`Student · ${me.id}`}
         title={`Welcome back, ${me.name.split(" ")[0] ?? me.name}`}
-        subtitle={`${course?.name ?? ""} · Batch ${me.batchId} · Trainer ${trainer?.name ?? "to be assigned"}`}
+        subtitle={`${batch?.name ?? course?.name ?? ""} · ${me.batchId} · Trainer ${trainer?.name ?? "to be assigned"}`}
       />
 
       <StatGrid>
@@ -56,8 +61,8 @@ export function StudentDashboard({ branch }: { branch: BranchId }) {
         />
         <StatCard
           label="Labs completed"
-          value={`${me.labsCompleted}/${labs.length}`}
-          hint={`${labs.length - me.labsCompleted} still to go`}
+          value={`${labsDone}/${labs.length}`}
+          hint={`${labs.length - labsDone} still to go`}
           icon={FlaskConical}
         />
         <StatCard
@@ -166,7 +171,7 @@ export function StudentDashboard({ branch }: { branch: BranchId }) {
         <Panel title="Labs" description="Your practice labs and their points">
           <RowList>
             {labs.slice(Math.max(0, me.labsCompleted - 2), me.labsCompleted + 3).map((lab) => {
-              const done = labs.indexOf(lab) < me.labsCompleted;
+              const done = student.isLabDone(lab.id);
               return (
                 <Row
                   key={lab.id}

@@ -8,11 +8,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { branches, DEMO_TODAY, type BranchId, type Role } from "@/data/mock";
+import { branches, DEMO_TODAY, type Role } from "@/data/mock";
 import { roleLabels } from "@/data/nav";
 import { useDemo } from "./demo-context";
 
-const roles = Object.keys(roleLabels) as Role[];
+const roles: Role[] = ["student", "trainer", "staff", "admin"];
 
 export function TopBar() {
   const { role, branch, setRole, setBranch } = useDemo();
@@ -33,7 +33,9 @@ export function TopBar() {
           <Select
             value={role}
             onValueChange={(value) => {
-              setRole(value as Role);
+              const picked = roles.find((id) => id === value);
+              if (!picked) return;
+              setRole(picked);
               // The other pages differ per role, so a role change lands on that role's dashboard.
               void navigate({ to: "/" });
             }}
@@ -41,7 +43,7 @@ export function TopBar() {
             <SelectTrigger aria-label="Role" className="h-9 gap-2 rounded-lg bg-card md:w-36">
               <div className="flex min-w-0 items-center gap-2">
                 <UserRound className="size-4 shrink-0 text-primary" />
-                <SelectValue />
+                <SelectValue>{roleLabels[role]}</SelectValue>
               </div>
             </SelectTrigger>
             <SelectContent>
@@ -53,11 +55,14 @@ export function TopBar() {
             </SelectContent>
           </Select>
 
-          <Select value={branch} onValueChange={(value) => setBranch(value as BranchId)}>
+          <Select value={branch} onValueChange={(value) => {
+              const picked = branches.find((item) => item.id === value);
+              if (picked) setBranch(picked.id);
+            }}>
             <SelectTrigger aria-label="Branch" className="h-9 gap-2 rounded-lg bg-card md:w-36">
               <div className="flex min-w-0 items-center gap-2">
                 <MapPin className="size-4 shrink-0 text-primary" />
-                <SelectValue />
+                <SelectValue>{branches.find((item) => item.id === branch)?.name}</SelectValue>
               </div>
             </SelectTrigger>
             <SelectContent>

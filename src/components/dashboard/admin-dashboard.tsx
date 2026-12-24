@@ -61,7 +61,7 @@ export function AdminDashboard({ branch }: { branch: BranchId }) {
     course: shortCourse[course.id] ?? course.name,
     students: students.filter((s) => s.courseId === course.id).length,
   }));
-  const leaderboard = [...students].sort((a, b) => labPoints(b) - labPoints(a)).slice(0, 5);
+  const leaderboard = students.toSorted((a, b) => labPoints(b) - labPoints(a)).slice(0, 5);
 
   return (
     <>

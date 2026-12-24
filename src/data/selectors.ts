@@ -69,3 +69,10 @@ export function persona(role: Role, branch: BranchId): { name: string; title: st
   if (role === "staff") return { name: staffNames[branch], title: "Admissions counsellor" };
   return { name: "Dr. Kaushik Roy", title: "Institute admin" };
 }
+
+/** The student the demo treats as signed in at a branch: the first one on its roll. */
+export function demoStudent(branch: BranchId): Student {
+  const student = studentsIn(branch)[0];
+  if (!student) throw new Error(`No sample student in ${branch}`);
+  return student;
+}

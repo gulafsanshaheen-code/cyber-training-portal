@@ -35,9 +35,9 @@ export function TrainerDashboard({ branch }: { branch: BranchId }) {
   const myBatches = batchesIn(branch).filter((batch) => batch.trainerId === me.id);
   const myStudents = students.filter((s) => myBatches.some((batch) => batch.id === s.batchId));
   const toReview = myStudents.reduce((sum, s) => sum + (s.labsCompleted % 3), 0);
-  const needAttention = [...myStudents]
+  const needAttention = myStudents
     .filter((s) => s.attendance < 75)
-    .sort((a, b) => a.attendance - b.attendance);
+    .toSorted((a, b) => a.attendance - b.attendance);
 
   const series = weeks.map((week, i) => ({
     week,

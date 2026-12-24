@@ -49,7 +49,10 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {roleMenus[role].map((item) => {
-                const active = item.slug === "" ? pathname === "/" : pathname === `/${item.slug}`;
+                const active =
+                  item.slug === ""
+                    ? pathname === "/"
+                    : pathname === `/${item.slug}` || pathname.startsWith(`/${item.slug}/`);
                 const content = (
                   <>
                     <item.icon />
