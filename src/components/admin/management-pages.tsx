@@ -11,10 +11,11 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { branches, trainers } from "@/data/mock";
+import { branches, students, trainers } from "@/data/mock";
 import { reports, formatCell, fillTemplate, retentionOptions, consentRecords, type ReportId, type BranchScope, isReportId } from "@/data/admin";
 import { branchName } from "@/data/admin";
 import { downloadExcel } from "@/lib/excel";
+import { canEnrol } from "@/data/rules";
 
 const dateRange = (rows: {date:string}[], from:string, to:string) => rows.filter(r => (from === "" || r.date >= from) && (to === "" || r.date <= to) && (from === "" || to === "" || from <= to));
 const money = (v:number) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v);
@@ -37,8 +38,11 @@ function CoursesPage() {
   const [batchName,setBatchName]=useState(""); const [courseId,setCourseId]=useState(courses[0]?.id ?? "eh");
   const [branchId,setBranchId]=useState<BranchScope>(scope === "all" ? "kolkata" : scope);
   const [trainerId,setTrainerId]=useState(trainers[0]?.id ?? "");
+  const [enrolStudentId,setEnrolStudentId]=useState("");
+  const [enrolBatchId,setEnrolBatchId]=useState("");
   const visibleBatches=batches.filter(b=>scope==="all"||b.branchId===scope);
   const visibleEnrolments=enrolments.filter(e=>visibleBatches.some(b=>b.id===e.batchId));
+  const eligibleStudents=students.filter(s=>(scope==="all"||s.branchId===scope)&&!visibleEnrolments.some(e=>e.student.id===s.id));
   return <>
     <AdminHeader title="Courses and Batches" subtitle="Manage course catalogue, delivery batches, trainer assignments and student enrolments." />
     <div className="grid gap-4 xl:grid-cols-[1fr_1.15fr]">
@@ -66,9 +70,39 @@ function CoursesPage() {
         </TableBody></Table></TableCard>
       </Panel>
     </div>
-    <Panel title="Student enrolments" description="Move an active student to another batch or withdraw their enrolment.">
+    <Panel title="Student enrolments" description="Enrol students, move them between batches or withdraw an enrolment.">
+      <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]" onSubmit={e=>{
+        e.preventDefault();
+        const student=eligibleStudents.find(s=>s.id===enrolStudentId);
+        const batch=visibleBatches.find(b=>b.id===enrolBatchId);
+        if(!student||!batch)return;
+        if(student.branchId!==batch.branchId){toast.error("A student and batch must belong to the same branch");return;}
+        const count=enrolments.filter(x=>x.batchId===batch.id).length;
+        if(!canEnrol(count,batch.capacity)){toast.error("This batch has reached capacity");return;}
+        setEnrolment(student.id,batch.id);
+        setEnrolStudentId("");setEnrolBatchId("");
+        toast.success(student.name+" enrolled in "+batch.id);
+      }}>
+        <Select value={enrolStudentId} onValueChange={setEnrolStudentId}>
+          <SelectTrigger><SelectValue placeholder="Select an unassigned student"/></SelectTrigger>
+          <SelectContent>{eligibleStudents.map(s=><SelectItem key={s.id} value={s.id}>{s.name} · {s.id}</SelectItem>)}</SelectContent>
+        </Select>
+        <Select value={enrolBatchId} onValueChange={setEnrolBatchId}>
+          <SelectTrigger><SelectValue placeholder="Select destination batch"/></SelectTrigger>
+          <SelectContent>{visibleBatches.filter(b=>enrolments.filter(x=>x.batchId===b.id).length<b.capacity).map(b=><SelectItem key={b.id} value={b.id}>{b.id} · {b.capacity-enrolments.filter(x=>x.batchId===b.id).length} seats left</SelectItem>)}</SelectContent>
+        </Select>
+        <Button type="submit" disabled={!enrolStudentId||!enrolBatchId}>Enrol student</Button>
+      </form>
       <TableCard><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Current batch</TableHead><TableHead>Change enrolment</TableHead></TableRow></TableHeader><TableBody>
-        {visibleEnrolments.map(({student,batchId})=><TableRow key={student.id}><TableCell><p className="font-medium">{student.name}</p><p className="text-xs text-muted-foreground">{student.id}</p></TableCell><TableCell>{batchId}</TableCell><TableCell><Select value={batchId} onValueChange={v=>setEnrolment(student.id,v==="withdrawn"?null:v)}><SelectTrigger className="h-8 w-48"><SelectValue/></SelectTrigger><SelectContent>{visibleBatches.map(b=><SelectItem key={b.id} value={b.id}>{b.id}</SelectItem>)}<SelectItem value="withdrawn">Withdraw student</SelectItem></SelectContent></Select></TableCell></TableRow>)}
+        {visibleEnrolments.map(({student,batchId})=><TableRow key={student.id}><TableCell><p className="font-medium">{student.name}</p><p className="text-xs text-muted-foreground">{student.id}</p></TableCell><TableCell>{batchId}</TableCell><TableCell><Select value={batchId} onValueChange={v=>{
+          if(v==="withdrawn"){setEnrolment(student.id,null);return;}
+          const target=visibleBatches.find(b=>b.id===v);
+          if(!target)return;
+          if(target.branchId!==student.branchId){toast.error("Students can only be assigned within their branch");return;}
+          const occupied=enrolments.filter(x=>x.batchId===v&&x.student.id!==student.id).length;
+          if(!canEnrol(occupied,target.capacity)){toast.error("This batch has reached capacity");return;}
+          setEnrolment(student.id,v);
+        }}><SelectTrigger className="h-8 w-48"><SelectValue/></SelectTrigger><SelectContent>{visibleBatches.filter(b=>b.branchId===student.branchId&&(b.id===batchId||enrolments.filter(x=>x.batchId===b.id&&x.student.id!==student.id).length<b.capacity)).map(b=><SelectItem key={b.id} value={b.id}>{b.id}</SelectItem>)}<SelectItem value="withdrawn">Withdraw student</SelectItem></SelectContent></Select></TableCell></TableRow>)}
       </TableBody></Table></TableCard>
     </Panel>
   </>;
