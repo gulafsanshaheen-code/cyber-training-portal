@@ -29,14 +29,14 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="px-3 py-4">
         <Link to="/" onClick={closeOnMobile} className="flex items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-glow group-data-[collapsible=icon]:size-8">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm group-data-[collapsible=icon]:size-8">
             <Logo className="size-5" />
           </span>
           <span className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
             <span className="block truncate font-display text-base font-semibold text-sidebar-accent-foreground">
               Cryptus
             </span>
-            <span className="block truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Cyber Portal
             </span>
           </span>
@@ -65,7 +65,7 @@ export function AppSidebar() {
                       asChild
                       isActive={active}
                       tooltip={item.title}
-                      className="h-9 rounded-lg data-[active=true]:text-sidebar-primary"
+                      className="h-10 rounded-lg font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary"
                     >
                       {item.slug === "" ? (
                         <Link to="/" onClick={closeOnMobile}>
@@ -88,7 +88,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-3">
         <div className="flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-sidebar-accent/50 p-2 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
           <Avatar className="size-8 shrink-0">
-            <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">
+            <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
               {initials(me.name)}
             </AvatarFallback>
           </Avatar>
