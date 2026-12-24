@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, FileSpreadsheet, LockKeyhole, Plus } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, LockKeyhole, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useAdmin } from "@/components/admin-state";
 import { AdminHeader, EmptyRow, TableCard } from "@/components/admin/bits";
@@ -15,6 +15,7 @@ import { branches, students, trainers } from "@/data/mock";
 import { reports, formatCell, fillTemplate, retentionOptions, consentRecords, type ReportId, type BranchScope, isReportId } from "@/data/admin";
 import { branchName } from "@/data/admin";
 import { downloadExcel } from "@/lib/excel";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { canEnrol } from "@/data/rules";
 
 const dateRange = (rows: {date:string}[], from:string, to:string) => rows.filter(r => (from === "" || r.date >= from) && (to === "" || r.date <= to) && (from === "" || to === "" || from <= to));
@@ -33,8 +34,10 @@ export function AdminSectionPage({ section }: { section: string }) {
 }
 
 function CoursesPage() {
-  const { scope, courses, batches, enrolments, addCourse, setCourseActive, addBatch, setBatchTrainer, setEnrolment } = useAdmin();
+  const { scope, courses, batches, enrolments, addCourse, updateCourse, setCourseActive, addBatch, setBatchTrainer, setEnrolment } = useAdmin();
   const [courseName,setCourseName]=useState(""); const [duration,setDuration]=useState("12"); const [fee,setFee]=useState("25000");
+  const [editingCourse,setEditingCourse]=useState<string|null>(null);
+  const [editName,setEditName]=useState(""); const [editDuration,setEditDuration]=useState("12"); const [editFee,setEditFee]=useState("0");
   const [batchName,setBatchName]=useState(""); const [courseId,setCourseId]=useState(courses[0]?.id ?? "eh");
   const [branchId,setBranchId]=useState<BranchScope>(scope === "all" ? "kolkata" : scope);
   const [trainerId,setTrainerId]=useState(trainers.find(t=>t.branchId===(scope==="all"?"kolkata":scope))?.id ?? trainers[0]?.id ?? "");
@@ -56,9 +59,19 @@ function CoursesPage() {
           <Button type="submit" size="sm"><Plus className="size-4"/> Add</Button>
         </form>
         <TableCard><Table><TableHeader><TableRow><TableHead>Course</TableHead><TableHead>Duration</TableHead><TableHead>Fee</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>
-          {courses.map(c=><TableRow key={c.id}><TableCell className="font-medium">{c.name}</TableCell><TableCell>{c.durationWeeks} weeks</TableCell><TableCell>{money(c.fee)}</TableCell><TableCell><div className="flex items-center gap-2"><Switch checked={c.active} onCheckedChange={v=>setCourseActive(c.id,v)} aria-label={`Set ${c.name} active`}/><span className="text-xs text-muted-foreground">{c.active?"Active":"Paused"}</span></div></TableCell></TableRow>)}
+          {courses.map(c=><TableRow key={c.id}><TableCell className="font-medium">{c.name}</TableCell><TableCell>{c.durationWeeks} weeks</TableCell><TableCell>{money(c.fee)}</TableCell><TableCell><div className="flex items-center gap-2"><Switch checked={c.active} onCheckedChange={v=>setCourseActive(c.id,v)} aria-label={`Set ${c.name} active`}/><span className="text-xs text-muted-foreground">{c.active?"Active":"Paused"}</span><Button type="button" size="icon" variant="ghost" className="size-8" aria-label={`Edit ${c.name}`} onClick={()=>{setEditingCourse(c.id);setEditName(c.name);setEditDuration(String(c.durationWeeks));setEditFee(String(c.fee));}}><Pencil className="size-3.5"/></Button></div></TableCell></TableRow>)}
         </TableBody></Table></TableCard>
       </Panel>
+      <Dialog open={editingCourse!==null} onOpenChange={open=>{if(!open)setEditingCourse(null);}}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Edit course</DialogTitle><DialogDescription>Update course catalogue details. Existing student records remain unchanged.</DialogDescription></DialogHeader>
+          <form className="space-y-3" onSubmit={e=>{e.preventDefault();if(!editingCourse)return;const weeks=Number(editDuration),amount=Number(editFee);if(!editName.trim()||!Number.isInteger(weeks)||weeks<1||!Number.isFinite(amount)||amount<0){toast.error("Enter valid course details");return;}updateCourse(editingCourse,{name:editName.trim(),durationWeeks:weeks,fee:amount});setEditingCourse(null);toast.success("Course updated");}}>
+            <div><Label>Course name</Label><Input className="mt-1" value={editName} onChange={e=>setEditName(e.target.value)} required/></div>
+            <div className="grid grid-cols-2 gap-3"><div><Label>Duration (weeks)</Label><Input className="mt-1" type="number" min="1" value={editDuration} onChange={e=>setEditDuration(e.target.value)}/></div><div><Label>Course fee (₹)</Label><Input className="mt-1" type="number" min="0" value={editFee} onChange={e=>setEditFee(e.target.value)}/></div></div>
+            <DialogFooter><Button type="button" variant="outline" onClick={()=>setEditingCourse(null)}>Cancel</Button><Button type="submit">Save changes</Button></DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Panel title="Batch management" description={`${visibleBatches.length} batches in ${branchName(scope)}`}>
         <form className="mb-4 grid gap-2 sm:grid-cols-2" onSubmit={e=>{
           e.preventDefault();
