@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ADMIN_NAME,
   ADMIN_USER_ID,
@@ -25,7 +25,7 @@ import { students, type BranchId } from "@/data/mock";
 import { nextRequestStatus, type RequestStatus, type UserRole } from "@/data/rules";
 import { useDemo } from "./demo-context";
 
-/** Everything the admin changed during this visit. Kept in memory; resets on reload. */
+/** Demo admin state persisted in this browser. Production requires server storage and authorization. */
 interface AdminData {
   addedUsers: PortalUser[];
   userChanges: Record<string, { active?: boolean; twoStep?: boolean }>;
@@ -72,8 +72,8 @@ const logged =
     ...data,
     audit: [
       {
-        id: `AL-${2049 + data.audit.length}`,
-        time: auditTimeNow,
+        id: "AL-" + Date.now() + "-" + data.audit.length,
+        time: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }),
         user: ADMIN_NAME,
         action,
         detail,
@@ -83,6 +83,10 @@ const logged =
     ],
   });
 
+const STORAGE_KEY = "cryptus-admin-demo-v2";
+const isAdminData = (value: unknown): value is AdminData =>
+  !!value && typeof value === "object" && "addedUsers" in value && "audit" in value;
+
 const AdminStateContext = createContext<{
   data: AdminData;
   setData: (change: Change) => void;
@@ -90,6 +94,31 @@ const AdminStateContext = createContext<{
 
 export function AdminStateProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AdminData>(emptyData);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (isAdminData(parsed)) setData({ ...emptyData(), ...parsed });
+      }
+    } catch {
+      // Corrupt or blocked storage must not prevent the demo from opening.
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Storage may be disabled or full; keep the current session usable.
+    }
+  }, [data, hydrated]);
+
   const value = useMemo(() => ({ data, setData }), [data]);
   return <AdminStateContext.Provider value={value}>{children}</AdminStateContext.Provider>;
 }
@@ -191,31 +220,47 @@ export function useAdmin() {
     },
 
     addCourse: (course: { name: string; durationWeeks: number; fee: number }) => {
-      setData((prev) => ({
+      setData((prev) => logged("Course added", course.name + " · " + course.durationWeeks + " weeks · ₹" + course.fee.toLocaleString("en-IN"), "all")({
         ...prev,
-        addedCourses: [...prev.addedCourses, { ...course, id: `course-${prev.addedCourses.length + 1}`, active: true }],
+        addedCourses: [...prev.addedCourses, { ...course, id: "course-" + (prev.addedCourses.length + 1), active: true }],
       }));
     },
     setCourseActive: (courseId: string, active: boolean) => {
-      setData((prev) => ({ ...prev, courseActive: { ...prev.courseActive, [courseId]: active } }));
+      const course = current.courses.find((item) => item.id === courseId);
+      setData((prev) => logged("Course status changed", (course?.name ?? courseId) + ": " + (active ? "active" : "paused"), "all")({
+        ...prev, courseActive: { ...prev.courseActive, [courseId]: active },
+      }));
     },
     addBatch: (batch: Omit<AdminBatch, "id">) => {
       const prefix = batch.branchId === "kolkata" ? "KOL" : "DEL";
-      setData((prev) => ({
+      setData((prev) => logged("Batch created", batch.name + " · " + batch.branchId + " · " + batch.courseId, batch.branchId)({
         ...prev,
-        addedBatches: [...prev.addedBatches, { ...batch, id: `${prefix}-NEW-${String(prev.addedBatches.length + 1).padStart(2, "0")}` }],
+        addedBatches: [...prev.addedBatches, { ...batch, id: prefix + "-NEW-" + String(prev.addedBatches.length + 1).padStart(2, "0") }],
       }));
     },
     setBatchTrainer: (batchId: string, trainerId: string) => {
-      setData((prev) => ({ ...prev, batchTrainer: { ...prev.batchTrainer, [batchId]: trainerId } }));
+      const batch = current.batches.find((item) => item.id === batchId);
+      setData((prev) => logged("Batch trainer changed", (batch?.name ?? batchId) + ": " + (batch?.trainerId ?? "unassigned") + " → " + trainerId, batch?.branchId ?? "all")({
+        ...prev, batchTrainer: { ...prev.batchTrainer, [batchId]: trainerId },
+      }));
     },
     /** Moves a student to another batch, or withdraws them with null. */
     setEnrolment: (studentId: string, batchId: string | null) => {
-      setData((prev) => ({ ...prev, enrolment: { ...prev.enrolment, [studentId]: batchId } }));
+      const previous = current.enrolments.find((item) => item.student.id === studentId)?.batchId ?? "withdrawn";
+      const student = students.find((item) => item.id === studentId);
+      if (!student) return;
+      setData((prev) => logged("Enrolment changed", student.name + ": " + previous + " → " + (batchId ?? "withdrawn"), student.branchId)({
+        ...prev, enrolment: { ...prev.enrolment, [studentId]: batchId },
+      }));
     },
 
     setLabLimit: (labId: string, limit: number) => {
-      setData((prev) => ({ ...prev, labLimits: { ...prev.labLimits, [labId]: limit } }));
+      const safeLimit = Math.min(50, Math.max(1, Math.floor(limit)));
+      const previous = current.labs.find((item) => item.lab.id === labId)?.limit ?? 0;
+      if (safeLimit === previous) return;
+      setData((prev) => logged("Lab concurrency limit changed", labId + ": " + previous + " → " + safeLimit, "all")({
+        ...prev, labLimits: { ...prev.labLimits, [labId]: safeLimit },
+      }));
     },
     setLabsStopped: (stopped: boolean, sessionsRunning: number) => {
       setData((prev) =>
@@ -231,18 +276,29 @@ export function useAdmin() {
       setData((prev) => {
         const now = prev.requestStatus[requestId] ?? baseRequests.find((request) => request.id === requestId)?.status;
         const next = now ? nextRequestStatus(now) : null;
-        return next ? { ...prev, requestStatus: { ...prev.requestStatus, [requestId]: next } } : prev;
+        if (!next) return prev;
+        const request = baseRequests.find((item) => item.id === requestId);
+        return logged("Data request status changed", (request?.student.name ?? requestId) + ": " + now + " → " + next, request?.student.branchId ?? "all")({
+          ...prev, requestStatus: { ...prev.requestStatus, [requestId]: next },
+        });
       });
     },
 
     saveBranch: (details: BranchDetails) => {
-      setData((prev) => ({ ...prev, branchDetails: { ...prev.branchDetails, [details.id]: details } }));
+      setData((prev) => logged("Branch settings changed", details.name + " contact and statutory details updated", details.id)({
+        ...prev, branchDetails: { ...prev.branchDetails, [details.id]: details },
+      }));
     },
     saveTemplate: (templateId: string, enabled: boolean, text: string) => {
-      setData((prev) => ({ ...prev, templates: { ...prev.templates, [templateId]: { enabled, text } } }));
+      const template = current.templates.find((item) => item.id === templateId);
+      setData((prev) => logged("Notification template changed", (template?.name ?? templateId) + ": " + (enabled ? "enabled" : "disabled"), "all")({
+        ...prev, templates: { ...prev.templates, [templateId]: { enabled, text } },
+      }));
     },
     setRetention: (retentionDays: number, autoDelete: boolean) => {
-      setData((prev) => ({ ...prev, retentionDays, autoDelete }));
+      setData((prev) => logged("Recording retention policy changed", retentionDays + " days · auto-delete " + (autoDelete ? "on" : "off"), "all")({
+        ...prev, retentionDays, autoDelete,
+      }));
     },
   };
 }
