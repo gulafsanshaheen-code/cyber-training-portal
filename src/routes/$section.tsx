@@ -1,6 +1,8 @@
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { Construction } from "lucide-react";
 import { pageTitle } from "@/data/nav";
+import { AdminSectionPage } from "@/components/admin/management-pages";
+import { useDemo } from "@/components/demo-context";
 
 // Every menu item other than the dashboard is a placeholder page for now.
 export const Route = createFileRoute("/$section")({
@@ -53,12 +55,12 @@ function Shell({ title, text }: { title: string; text: string }) {
 
 function SectionPage() {
   const { title } = Route.useLoaderData();
-  return (
-    <Shell
-      title={title}
-      text="This page is a placeholder in the demo. Its screens will be built in a later step."
-    />
-  );
+  const { role } = useDemo();
+  const section = Route.useParams().section;
+  if (role === "admin" && ["courses", "lab-admin", "reports", "audit-log", "data-requests", "settings"].includes(section)) {
+    return <AdminSectionPage section={section} />;
+  }
+  return <Shell title={title} text="This page is a placeholder in the demo. Its screens will be built in a later step." />;
 }
 
 function Missing() {
