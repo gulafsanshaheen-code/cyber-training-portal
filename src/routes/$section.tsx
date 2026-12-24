@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tans
 import { Construction } from "lucide-react";
 import { pageTitle } from "@/data/nav";
 import { AdminSectionPage } from "@/components/admin/management-pages";
+import { StudentPortalPage } from "@/components/student-portal/pages";
 import { AdminOperationsPage } from "@/components/admin/operations-pages";
 import { useAdmin } from "@/components/admin-state";
 import { useDemo } from "@/components/demo-context";
@@ -60,6 +61,11 @@ function SectionPage() {
   const { role } = useDemo();
   const section = Route.useParams().section;
   const admin = useAdmin();
+
+  // Student learning and account modules.
+  if (role === "student" && ["my-courses", "live-classes", "assignments", "labs", "attendance", "fees", "leaderboard", "certificates"].includes(section)) {
+    return <StudentPortalPage section={section} />;
+  }
 
   // Keep role-specific legacy URLs working as well as the collision-free admin URLs.
   if (role === "admin") {
