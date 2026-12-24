@@ -97,7 +97,7 @@ function ReportsPage() {
   const {scope}=useAdmin(); const [reportId,setReportId]=useState<ReportId>("attendance"); const [from,setFrom]=useState("2026-11-01"); const [to,setTo]=useState("2026-12-24");
   const report=reports.find(r=>r.id===reportId)!;
   const rows=useMemo(()=>dateRange(report.rows.filter(r=>scope==="all"||r.branchId===scope),from,to),[report,scope,from,to]);
-  const exportRows=rows.map(r=>[r.date,...r.cells.map(String)]);
+  const exportRows=rows.map(r=>[r.date,...r.cells]);
   return <>
     <AdminHeader title="Reports" subtitle="Explore operational performance and export branch-filtered reports to Excel."/>
     <Panel title="Report builder" description="Choose a report and reporting period.">
