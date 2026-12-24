@@ -2,6 +2,8 @@ import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tans
 import { Construction } from "lucide-react";
 import { pageTitle } from "@/data/nav";
 import { AdminSectionPage } from "@/components/admin/management-pages";
+import { AdminOperationsPage } from "@/components/admin/operations-pages";
+import { useAdmin } from "@/components/admin-state";
 import { useDemo } from "@/components/demo-context";
 
 // Every menu item other than the dashboard is a placeholder page for now.
@@ -57,12 +59,13 @@ function SectionPage() {
   const { title } = Route.useLoaderData();
   const { role } = useDemo();
   const section = Route.useParams().section;
-  if (role === "admin" && ["courses", "lab-admin", "reports", "audit-log", "data-requests", "settings"].includes(section)) {
-    return <AdminSectionPage section={section} />;
+  const admin = useAdmin();
+  if (role === "admin") {
+    if (["courses", "lab-admin", "reports", "audit-log", "data-requests", "settings"].includes(section)) return <AdminSectionPage section={section} />;
+    if (["leads", "follow-ups", "admissions", "students", "fee-collection", "attendance", "academic-ops"].includes(section)) return <AdminOperationsPage section={section} scope={admin.scope} />;
   }
-  return <Shell title={title} text="This page is a placeholder in the demo. Its screens will be built in a later step." />;
+  return <Shell title={title} text="This page is not available for the selected role." />;
 }
-
 function Missing() {
   return <Shell title="Page not found" text="There is no page at this address." />;
 }
