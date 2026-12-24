@@ -37,7 +37,9 @@ function CoursesPage() {
   const [courseName,setCourseName]=useState(""); const [duration,setDuration]=useState("12"); const [fee,setFee]=useState("25000");
   const [batchName,setBatchName]=useState(""); const [courseId,setCourseId]=useState(courses[0]?.id ?? "eh");
   const [branchId,setBranchId]=useState<BranchScope>(scope === "all" ? "kolkata" : scope);
-  const [trainerId,setTrainerId]=useState(trainers[0]?.id ?? "");
+  const [trainerId,setTrainerId]=useState(trainers.find(t=>t.branchId===(scope==="all"?"kolkata":scope))?.id ?? trainers[0]?.id ?? "");
+  const [batchTiming,setBatchTiming]=useState("Mon–Fri · 19:00–20:30");
+  const [batchCapacity,setBatchCapacity]=useState("30");
   const [enrolStudentId,setEnrolStudentId]=useState("");
   const [enrolBatchId,setEnrolBatchId]=useState("");
   const visibleBatches=batches.filter(b=>scope==="all"||b.branchId===scope);
@@ -58,15 +60,26 @@ function CoursesPage() {
         </TableBody></Table></TableCard>
       </Panel>
       <Panel title="Batch management" description={`${visibleBatches.length} batches in ${branchName(scope)}`}>
-        <form className="mb-4 grid gap-2 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();if(!batchName.trim())return;addBatch({name:batchName.trim(),courseId,branchId:branchId==="all"?"kolkata":branchId,trainerId,timing:"Mon–Fri · 19:00–20:30",capacity:30});setBatchName("");toast.success("Batch created");}}>
+        <form className="mb-4 grid gap-2 sm:grid-cols-2" onSubmit={e=>{
+          e.preventDefault();
+          const safeBranch=branchId==="all"?"kolkata":branchId;
+          const capacity=Number(batchCapacity);
+          if(!batchName.trim()||!courses.some(c=>c.id===courseId&&c.active)){toast.error("Choose an active course and enter a batch name");return;}
+          if(!Number.isInteger(capacity)||capacity<1||capacity>100){toast.error("Capacity must be between 1 and 100");return;}
+          if(!trainers.some(t=>t.id===trainerId&&t.branchId===safeBranch)){toast.error("Choose a trainer assigned to this branch");return;}
+          addBatch({name:batchName.trim(),courseId,branchId:safeBranch,trainerId,timing:batchTiming,capacity});
+          setBatchName("");toast.success("Batch created");
+        }}>
           <Input placeholder="Batch name" aria-label="Batch name" value={batchName} onChange={e=>setBatchName(e.target.value)} required />
-          <Select value={courseId} onValueChange={setCourseId}><SelectTrigger><SelectValue placeholder="Course"/></SelectTrigger><SelectContent>{courses.map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
-          <Select value={branchId} onValueChange={v=>setBranchId(branches.find(b=>b.id===v)?.id ?? "kolkata")}><SelectTrigger><SelectValue placeholder="Branch"/></SelectTrigger><SelectContent>{branches.map(b=><SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select>
-          <Select value={trainerId} onValueChange={setTrainerId}><SelectTrigger><SelectValue placeholder="Trainer"/></SelectTrigger><SelectContent>{trainers.filter(t=>t.branchId===branchId||branchId==="all").map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select>
+          <Select value={courseId} onValueChange={setCourseId}><SelectTrigger><SelectValue placeholder="Course"/></SelectTrigger><SelectContent>{courses.filter(c=>c.active).map(c=><SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
+          <Select value={branchId} onValueChange={v=>{const picked=branches.find(b=>b.id===v)?.id??"kolkata";setBranchId(picked);setTrainerId(trainers.find(t=>t.branchId===picked)?.id??"");}}><SelectTrigger><SelectValue placeholder="Branch"/></SelectTrigger><SelectContent>{branches.map(b=><SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select>
+          <Select value={trainerId} onValueChange={setTrainerId}><SelectTrigger><SelectValue placeholder="Trainer"/></SelectTrigger><SelectContent>{trainers.filter(t=>t.branchId===branchId).map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select>
+          <Input aria-label="Batch schedule" value={batchTiming} onChange={e=>setBatchTiming(e.target.value)} placeholder="e.g. Mon–Fri · 19:00–20:30"/>
+          <Input aria-label="Batch capacity" type="number" min="1" max="100" value={batchCapacity} onChange={e=>setBatchCapacity(e.target.value)} placeholder="Capacity"/>
           <Button type="submit" className="sm:col-span-2"><Plus className="size-4"/> Create batch</Button>
         </form>
-        <TableCard><Table><TableHeader><TableRow><TableHead>Batch</TableHead><TableHead>Branch</TableHead><TableHead>Trainer</TableHead><TableHead>Enrolled</TableHead></TableRow></TableHeader><TableBody>
-          {visibleBatches.map(b=><TableRow key={b.id}><TableCell><p className="font-medium">{b.name}</p><p className="font-mono text-xs text-muted-foreground">{b.id}</p></TableCell><TableCell>{branchName(b.branchId)}</TableCell><TableCell><Select value={b.trainerId} onValueChange={v=>setBatchTrainer(b.id,v)}><SelectTrigger className="h-8 min-w-32"><SelectValue/></SelectTrigger><SelectContent>{trainers.filter(t=>t.branchId===b.branchId).map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></TableCell><TableCell>{enrolments.filter(e=>e.batchId===b.id).length}/{b.capacity}</TableCell></TableRow>)}
+        <TableCard><Table><TableHeader><TableRow><TableHead>Batch</TableHead><TableHead>Branch</TableHead><TableHead>Schedule</TableHead><TableHead>Trainer</TableHead><TableHead>Enrolled / Capacity</TableHead></TableRow></TableHeader><TableBody>
+          {visibleBatches.map(b=><TableRow key={b.id}><TableCell><p className="font-medium">{b.name}</p><p className="font-mono text-xs text-muted-foreground">{b.id}</p></TableCell><TableCell>{branchName(b.branchId)}</TableCell><TableCell className="min-w-40 text-xs text-muted-foreground">{b.timing}</TableCell><TableCell><Select value={b.trainerId} onValueChange={v=>setBatchTrainer(b.id,v)}><SelectTrigger className="h-8 min-w-32"><SelectValue/></SelectTrigger><SelectContent>{trainers.filter(t=>t.branchId===b.branchId).map(t=><SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></TableCell><TableCell><span className="tabular-nums">{enrolments.filter(e=>e.batchId===b.id).length}/{b.capacity}</span><div className="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{width:Math.min(100,enrolments.filter(e=>e.batchId===b.id).length/b.capacity*100)+"%"}}/></div></TableCell></TableRow>)}
         </TableBody></Table></TableCard>
       </Panel>
     </div>
