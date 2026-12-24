@@ -79,12 +79,12 @@ export const roleMenus: Record<Role, NavItem[]> = {
   admin: [
     dashboard,
     { title: "Users and Roles", slug: "users", icon: ShieldCheck },
-    { title: "Leads", slug: "leads", icon: Target },
+    { title: "Leads", slug: "admin-leads", icon: Target },
     { title: "Follow-ups", slug: "follow-ups", icon: PhoneCall },
     { title: "Admissions", slug: "admissions", icon: UserPlus },
-    { title: "Students", slug: "students", icon: GraduationCap },
-    { title: "Fee Collection", slug: "fee-collection", icon: Wallet },
-    { title: "Attendance", slug: "attendance", icon: CalendarCheck },
+    { title: "Students", slug: "admin-students", icon: GraduationCap },
+    { title: "Fee Collection", slug: "admin-fees", icon: Wallet },
+    { title: "Attendance", slug: "admin-attendance", icon: CalendarCheck },
     { title: "Academic Operations", slug: "academic-ops", icon: ClipboardList },
     // Not "batches": that address is the staff's batches page.
     { title: "Courses and Batches", slug: "courses", icon: BookOpen },
