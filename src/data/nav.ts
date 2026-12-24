@@ -86,6 +86,10 @@ export const roleMenus: Record<Role, NavItem[]> = {
     { title: "Fee Collection", slug: "fee-collection", icon: Wallet },
     { title: "Attendance", slug: "attendance", icon: CalendarCheck },
     { title: "Academic Operations", slug: "academic-ops", icon: ClipboardList },
+    { title: "Class Schedule", slug: "class-schedule", icon: CalendarDays },
+    { title: "Assessments & Results", slug: "assessments", icon: ClipboardCheck },
+    { title: "Lab Operations", slug: "lab-operations", icon: MonitorDot },
+    { title: "Certificates", slug: "certificates-admin", icon: Award },
     // Not "batches": that address is the staff's batches page.
     { title: "Courses and Batches", slug: "courses", icon: BookOpen },
     // Not "labs": that address is the student's lab catalogue.
