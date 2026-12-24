@@ -62,7 +62,8 @@ function SectionPage() {
   const admin = useAdmin();
   if (role === "admin") {
     if (["courses", "lab-admin", "reports", "audit-log", "data-requests", "settings"].includes(section)) return <AdminSectionPage section={section} />;
-    if (["leads", "follow-ups", "admissions", "students", "fee-collection", "attendance", "academic-ops"].includes(section)) return <AdminOperationsPage section={section} scope={admin.scope} />;
+    const adminSections: Record<string, string> = { "admin-leads": "leads", "follow-ups": "follow-ups", admissions: "admissions", "admin-students": "students", "admin-fees": "fee-collection", "admin-attendance": "attendance", "academic-ops": "academic-ops" };
+    if (adminSections[section]) return <AdminOperationsPage section={adminSections[section]} scope={admin.scope} />;
   }
   return <Shell title={title} text="This page is not available for the selected role." />;
 }
