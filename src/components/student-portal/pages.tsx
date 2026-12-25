@@ -51,7 +51,7 @@ export function StudentPortalPage({ section }: { section: string }) {
   </>;
   if (section === "leaderboard") return <>
     <DashboardHeader eyebrow="Student community" title="Leaderboard" subtitle="Your lab points and standing among learners in your branch."/>
-    <StatGrid><StatCard label="Your rank" value={"#"+rank} hint={"Of "+peers.length+" learners in branch"}/><StatCard label="Lab points" value={studentState.points.toLocaleString("en-IN")} hint="Points earned"/><StatCard label="Labs completed" value={String(studentState.labsDone)} hint="Out of "+labs.length+" available"/></StatGrid>
+    <StatGrid><StatCard label="Your rank" value={"#"+rank} hint={"Of "+peers.length+" learners in branch"}/><StatCard label="Lab points" value={studentState.points.toLocaleString("en-IN")} hint="Points earned"/><StatCard label="Labs completed" value={String(studentState.labsDone)} hint={"Out of "+labs.length+" available"}/></StatGrid>
     <Panel title="Branch rankings" description="Ranked by completed lab points using sample learner data."><div className="divide-y">{[...peers].sort((a,b)=>labPoints(b)-labPoints(a)).slice(0,10).map((peer,index)=><div key={peer.id} className="flex items-center gap-3 py-3"><span className="w-8 font-display text-lg font-semibold text-muted-foreground">#{index+1}</span><div className="min-w-0 flex-1"><p className="font-medium">{peer.name}{peer.id===me.id?" (You)":""}</p><p className="text-xs text-muted-foreground">{peer.batchId}</p></div><p className="font-mono text-sm font-semibold">{peer.id===me.id?studentState.points:labPoints(peer)} pts</p></div>)}</div></Panel>
   </>;
   if (section === "certificates") return <>
